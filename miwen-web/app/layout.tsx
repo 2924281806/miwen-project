@@ -1,5 +1,8 @@
 import Header from "@/app/components/Header/Header";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
+import { ConfigProvider } from "antd";
+import zhCN from "antd/locale/zh_CN";
+import "dayjs/locale/zh-cn";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
@@ -27,7 +30,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={<div />}>
           <Header />
           <AntdRegistry>
-            <AntdRegistry>{children}</AntdRegistry>
+            <AntdRegistry>
+              <ConfigProvider locale={zhCN}>{children}</ConfigProvider>
+            </AntdRegistry>
           </AntdRegistry>
         </Suspense>
       </body>

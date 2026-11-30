@@ -15,6 +15,13 @@ import type {
   HotTopicsImageOut,
 } from "@/app/types/topic";
 import type {
+  SearchCommentItem,
+  SearchForumItem,
+  SearchReplyItem,
+  SearchTopicItem,
+  SearchUserItem,
+} from "@/app/types/search";
+import type {
   ApiResult,
   LoginDto,
   LoginInfo,
@@ -23,6 +30,7 @@ import type {
   RegisterDto,
   UpdateProfileDto,
   UserInfo,
+  UserInfoParams,
 } from "@/app/types/user";
 import { request } from "./request";
 
@@ -292,6 +300,41 @@ export const listCommentsByUid = async (params: GetPostParams) => {
 export const listFavoriteTopicsByUid = async (params: GetPostParams) => {
   const res = await request.get<ApiResult<CommentOut>>(
     `/api/topic/favoriteTopic/${params.uid}?page=${params.page}&pageSize=${params.pageSize}`,
+  );
+  return res.data;
+};
+// 搜索帖子（游客可访问）
+export const getSearchTopics = async (params: GetPostParams) => {
+  const res = await request.get<ApiResult<PageResult<SearchTopicItem>>>(
+    `/api/common/searchTopics?keyword=${params.keyword}&page=${params.page}&pageSize=${params.pageSize}`,
+  );
+  return res.data;
+};
+// 搜索评论（游客可访问）
+export const getSearchComments = async (params: GetPostParams) => {
+  const res = await request.get<ApiResult<PageResult<SearchCommentItem>>>(
+    `/api/common/searchComments?keyword=${params.keyword}&page=${params.page}&pageSize=${params.pageSize}`,
+  );
+  return res.data;
+};
+// 搜索用户（游客可访问）
+export const getSearchUsers = async (params: UserInfoParams) => {
+  const res = await request.get<ApiResult<PageResult<SearchUserItem>>>(
+    `/api/common/searchUsers?keyword=${params.keyword}&page=${params.page}&pageSize=${params.pageSize}`,
+  );
+  return res.data;
+};
+// 搜索圈子（游客可访问）
+export const getSearchForums = async (params: ForumListDtoParams) => {
+  const res = await request.get<ApiResult<PageResult<SearchForumItem>>>(
+    `/api/common/searchForums?keyword=${params.keyword}&page=${params.page}&pageSize=${params.pageSize}`,
+  );
+  return res.data;
+};
+// 搜索回复（游客可访问）
+export const getSearchReplies = async (params: GetPostParams) => {
+  const res = await request.get<ApiResult<PageResult<SearchReplyItem>>>(
+    `/api/common/searchReplies?keyword=${params.keyword}&page=${params.page}&pageSize=${params.pageSize}`,
   );
   return res.data;
 };

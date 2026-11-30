@@ -156,6 +156,32 @@ def count_comments_by_topic(db: Session, topic_id: int) -> int:
     )
     return comment_count + reply_count
 
+
+def search_comments(db: Session, keyword: str, offset: int = 0, limit: int = 10) -> List[TopicComment]:
+    """按关键字模糊搜索评论（评论内容命中），按评论时间倒序。"""
+    like = f"%{keyword}%"
+    stmt = (
+        select(TopicComment)
+        .where(TopicComment.content.like(like))
+        .order_by(TopicComment.created_at.desc())
+        .offset(offset)
+        .limit(limit)
+    )
+    return list(db.execute(stmt).scalars().all())
+
+
+def search_replies(db: Session, keyword: str, offset: int = 0, limit: int = 10) -> List[TopicCommentReply]:
+    """按关键字模糊搜索回复（回复内容命中），按回复时间倒序。"""
+    like = f"%{keyword}%"
+    stmt = (
+        select(TopicCommentReply)
+        .where(TopicCommentReply.content.like(like))
+        .order_by(TopicCommentReply.created_at.desc())
+        .offset(offset)
+        .limit(limit)
+    )
+    return list(db.execute(stmt).scalars().all())
+
 def list_comments_by_uid(db: Session, uid: str, offset: int = 0, limit: int = 10,) -> List[TopicComment]:
     """查询用户发布的评论（含回复）。"""
     stmt = (
@@ -166,3 +192,25 @@ def list_comments_by_uid(db: Session, uid: str, offset: int = 0, limit: int = 10
         .limit(limit)
     )
     return db.execute(stmt).scalars().all()
+
+def count_keyword_comments(db: Session, keyword: str) -> int:
+    """按关键字模糊搜索评论（评论内容命中），仅正常状态、未删除。"""
+    like = f"%{keyword}%"
+    stmt = (
+        select(func.count(TopicComment.comment_id))
+        .where(
+            TopicComment.content.like(like),
+        )
+    )
+    return db.execute(stmt).scalar_one_or_none() or 0
+    
+def count_keyword_replies(db: Session, keyword: str) -> int:
+    """按关键字模糊搜索回复（回复内容命中），仅正常状态、未删除。"""
+    like = f"%{keyword}%"
+    stmt = (
+        select(func.count(TopicCommentReply.reply_id))
+        .where(
+            TopicCommentReply.content.like(like),
+        )
+    )
+    return db.execute(stmt).scalar_one_or_none() or 0

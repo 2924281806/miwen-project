@@ -63,3 +63,9 @@ export interface ApiResult<T = unknown> {
   msg?: string;
   data: T;
 }
+
+export interface UserInfoParams {
+  keyword: string;
+  page: number;
+  pageSize: number;
+}

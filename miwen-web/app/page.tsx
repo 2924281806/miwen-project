@@ -14,7 +14,7 @@ import { CreatePostDto, HotTopicsImageOut } from "@/app/types/topic";
 import { CaretDownFilled, CaretUpFilled } from "@ant-design/icons";
 import { Carousel, message, Typography } from "antd";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./page.module.scss";
 
 const contentStyle: React.CSSProperties = {
@@ -28,14 +28,54 @@ const contentStyle: React.CSSProperties = {
 
 // 首页
 export default function Home() {
+  // 展开全文状态
+  const [expandMap, setExpandMap] = useState<Record<number, boolean>>({});
+  const [postList, setPostList] = useState<CreatePostDto[]>([]);
+  const [hotPostImageList, setHotPostImageList] = useState<HotTopicsImageOut[]>(
+    [],
+  );
+  // 上拉分页状态：loadingRef 防止重复请求，hasMoreRef 控制停止时机，nextPageRef 记录下一页
+  const loadingRef = useRef(false);
+  const hasMoreRef = useRef(true);
+  const nextPageRef = useRef(2);
+
+  /** 追加下一页数据（按 topic_id 去重，空页或已到末页时停止） */
+  const loadMore = useCallback(async () => {
+    if (loadingRef.current || !hasMoreRef.current) return;
+    loadingRef.current = true;
+    try {
+      const page = nextPageRef.current;
+      const res = await getPostList({ page, pageSize: 10 });
+      if (res?.code !== 200) return;
+      const lists = res.data?.lists || [];
+      const pages = res.data?.pages ?? 0;
+      if (lists.length === 0) {
+        hasMoreRef.current = false;
+        return;
+      }
+      setPostList((prev) => {
+        const existIds = new Set(prev.map((p) => p.topic_id));
+        return [...prev, ...lists.filter((p) => !existIds.has(p.topic_id))];
+      });
+      nextPageRef.current = page + 1;
+      hasMoreRef.current = page < pages;
+    } catch {
+      message.warning("加载更多失败，请稍后重试");
+    } finally {
+      loadingRef.current = false;
+    }
+  }, []);
+
   useEffect(() => {
     const init = async () => {
       const postRes = await getPostList({
-        page: searchPage,
+        page: 1,
         pageSize: 10,
       });
       if (postRes?.code === 200) {
         setPostList(postRes?.data?.lists || []);
+        nextPageRef.current = 2;
+        hasMoreRef.current = (postRes?.data?.pages ?? 0) > 1;
       }
 
       const hotPostImageList = await getHotPostImageList();
@@ -45,14 +85,19 @@ export default function Home() {
     };
     init();
   }, []);
-  // 展开全文状态
-  const [expandMap, setExpandMap] = useState<Record<number, boolean>>({});
-  // 热搜轮换页码
-  const [searchPage, setSearchPage] = useState(1);
-  const [postList, setPostList] = useState<CreatePostDto[]>([]);
-  const [hotPostImageList, setHotPostImageList] = useState<HotTopicsImageOut[]>(
-    [],
-  );
+
+  // 滚动到底部时自动请求下一页
+  useEffect(() => {
+    const onScroll = () => {
+      const { scrollTop, scrollHeight, clientHeight } =
+        document.documentElement;
+      if (scrollHeight - scrollTop - clientHeight <= 200) {
+        loadMore();
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [loadMore]);
 
   /** 点赞：游客提示登录；已点赞不重复请求；成功后用服务端数据更新总数与状态 */
   const toggleVote = async (item: CreatePostDto) => {

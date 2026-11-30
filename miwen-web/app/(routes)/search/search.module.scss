@@ -1,0 +1,196 @@
+// 搜索页样式：顶部导航 + 左侧讨论流 + 右侧热搜榜
+.page {
+  background: #f6f6f6;
+  min-height: 100vh;
+  padding-bottom: 40px;
+}
+
+/* ==================== 顶部导航 ==================== */
+.navBar {
+  background: #fff;
+  border-bottom: 1px solid #ebebeb;
+  z-index: 10;
+}
+
+.navInner {
+  align-items: center;
+  display: flex;
+  gap: 26px;
+  height: 50px;
+  margin: 0 auto;
+  max-width: 1032px;
+  padding: 0 12px;
+}
+
+.tab {
+  color: #121212;
+  cursor: pointer;
+  font-size: 16px;
+  height: 50px;
+  line-height: 50px;
+  position: relative;
+  white-space: nowrap;
+
+  &:hover {
+    color: #056de8;
+  }
+
+  &.active {
+    color: #056de8;
+    font-weight: 600;
+
+    &::after {
+      background: #056de8;
+      border-radius: 2px;
+      bottom: 0;
+      content: "";
+      height: 3px;
+      left: 0;
+      position: absolute;
+      right: 0;
+    }
+  }
+}
+
+/* ==================== 主体两列 ==================== */
+.layout {
+  align-items: flex-start;
+  display: flex;
+  gap: 10px;
+  margin: 10px auto 0;
+  max-width: 1032px;
+  padding: 0 12px;
+}
+
+.main {
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(18, 18, 18, 0.06);
+  flex: 1;
+  min-width: 0;
+  padding: 0 20px;
+}
+
+.discussion {
+  border-bottom: 1px solid #f0f0f0;
+  padding: 14px 0 16px;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.title {
+  color: #121212;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 27px;
+  margin: 0 0 8px;
+
+  a {
+    color: inherit;
+
+    &:hover {
+      color: #175199;
+    }
+  }
+}
+
+.highlight {
+  color: #f1403c;
+}
+
+.snippet {
+  background: #f6f6f6;
+  border-radius: 4px;
+  color: #121212;
+  font-size: 15px;
+  line-height: 27px;
+  padding: 12px 14px;
+
+  b {
+    font-weight: 600;
+  }
+}
+
+.richRow {
+  display: flex;
+  gap: 14px;
+  margin-top: 2px;
+}
+
+.thumb {
+  border-radius: 4px;
+  flex-shrink: 0;
+  height: 72px;
+  object-fit: cover;
+  width: 108px;
+}
+
+.richText {
+  color: #121212;
+  flex: 1;
+  font-size: 15px;
+  line-height: 27px;
+  min-width: 0;
+
+  b {
+    font-weight: 600;
+  }
+}
+
+.readMore {
+  color: #8590a6;
+  cursor: pointer;
+  margin-left: 2px;
+
+  &:hover {
+    color: #056de8;
+  }
+}
+
+.readMoreIcon {
+  color: #8590a6;
+  font-size: 10px;
+  margin-left: 2px;
+}
+
+.siderRight {
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 12px;
+  width: 296px;
+  display: flex;
+}
+
+.emptyState {
+  text-align: center;
+  .emptyText {
+    color: #8590a6;
+    font-size: 14px;
+    line-height: 27px;
+  }
+}
+
+.cardTitle {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  color: #121212;
+  line-height: 1.5;
+  margin: 0 0 8px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  a {
+    color: #333;
+    text-decoration: none;
+    &:hover {
+      color: #175199;
+    }
+  }
+}
+
+.card {
+  padding: 12px 14px 0 14px;
+  border-bottom: 1px solid #f0f0f0;
+}

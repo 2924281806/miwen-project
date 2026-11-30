@@ -7,7 +7,7 @@
 from datetime import datetime
 from typing import List, Optional
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models.forum import Forum
@@ -135,6 +135,22 @@ def all_list(db: Session) -> List[Forum]:
     stmt = stmt.order_by(Forum.created_at.desc())
     return list(db.execute(stmt).scalars().all())
 
+
+def search_forums(db: Session, keyword: str, offset: int = 0, limit: int = 10) -> List[Forum]:
+    """按关键字模糊搜索圈子（名称或描述命中），默认过滤软删除数据，按创建时间倒序。"""
+    like = f"%{keyword}%"
+    stmt = (
+        select(Forum)
+        .where(
+            Forum.deleted_at.is_(None),
+            or_(Forum.name.like(like), Forum.description.like(like)),
+        )
+        .order_by(Forum.created_at.desc())
+        .offset(offset)
+        .limit(limit)
+    )
+    return list(db.execute(stmt).scalars().all())
+
 def count_forums(
     db: Session,
     *,
@@ -245,5 +261,17 @@ def get_forum_topic_counts(db: Session, forum_id: int) -> int:
     """查询 forum_id 圈子的话题数量。"""
     stmt = select(func.count()).select_from(Topic).where(
         Topic.forum_id == forum_id
+    )
+    return db.execute(stmt).scalar_one()
+
+def count_keyword_forums(db: Session, keyword: str) -> int:
+    """统计关键字命中圈子的总数（分页预留）。"""
+    like = f"%{keyword}%"
+    stmt = (
+        select(func.count(Forum.uid))
+        .where(
+            Forum.deleted_at.is_(None),
+            or_(Forum.name.like(like), Forum.description.like(like)),
+        )
     )
     return db.execute(stmt).scalar_one()

@@ -7,7 +7,7 @@
 from datetime import datetime
 from typing import List, Optional
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models.topics import Topic, TopicFavorite, TopicVote
@@ -274,3 +274,41 @@ def get_topic_title(db: Session, topic_id: int) -> str:
     """根据帖子编号查询帖子标题。"""
     stmt = select(Topic.title).where(Topic.topic_id == topic_id)
     return db.execute(stmt).scalar_one_or_none() or ""
+
+
+def get_topic_titles(db: Session, topic_ids: List[int]) -> dict:
+    """批量查询帖子标题，返回 {topic_id: title}。"""
+    if not topic_ids:
+        return {}
+    stmt = select(Topic.topic_id, Topic.title).where(Topic.topic_id.in_(topic_ids))
+    return {topic_id: title for topic_id, title in db.execute(stmt).all()}
+
+
+def search_topics(db: Session, keyword: str, offset: int = 0, limit: int = 10) -> List[Topic]:
+    """按关键字模糊搜索帖子（标题或内容命中），仅正常状态、未删除，按发布时间倒序。"""
+    like = f"%{keyword}%"
+    stmt = (
+        select(Topic)
+        .where(
+            Topic.deleted_at.is_(None),
+            Topic.status == 1,
+            or_(Topic.title.like(like), Topic.content.like(like)),
+        )
+        .order_by(Topic.created_at.desc())
+        .offset(offset)
+        .limit(limit)
+    )
+    return list(db.execute(stmt).scalars().all())
+
+def count_keyword_topics(db: Session, keyword: str, status: int = 1) -> int:
+    """按关键字模糊搜索帖子（标题或内容命中），仅正常状态、未删除。"""
+    like = f"%{keyword}%"
+    stmt = (
+        select(func.count(Topic.topic_id))
+        .where(
+            Topic.deleted_at.is_(None),
+            Topic.status == status,
+            or_(Topic.title.like(like), Topic.content.like(like)),
+        )
+    )
+    return db.execute(stmt).scalar_one_or_none() or 0

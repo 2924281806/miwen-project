@@ -7,7 +7,7 @@
 from datetime import datetime
 from typing import List, Optional
 
-from sqlalchemy import Integer, cast, func, select
+from sqlalchemy import Integer, cast, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models.user import User
@@ -127,6 +127,22 @@ def list_users(db: Session, offset: int = 0, limit: int = 10, include_deleted: b
     return list(db.execute(stmt).scalars().all())
 
 
+def search_users(db: Session, keyword: str, offset: int = 0, limit: int = 10) -> List[User]:
+    """按关键字模糊搜索用户（用户名或昵称命中），按注册时间倒序。"""
+    like = f"%{keyword}%"
+    stmt = (
+        select(User)
+        .where(
+            User.deleted_at.is_(None),
+            or_(User.username.like(like), User.nickname.like(like)),
+        )
+        .order_by(User.created_at.desc())
+        .offset(offset)
+        .limit(limit)
+    )
+    return list(db.execute(stmt).scalars().all())
+
+
 def soft_delete_user(db: Session, user: User) -> User:
     """软删除用户（写入 deleted_at，不做物理删除）。"""
     user.deleted_at = datetime.now()
@@ -167,3 +183,15 @@ def unfollow_user(db: Session, *, follower_uid: str, following_uid: str) -> bool
     db.delete(record)
     db.commit()
     return True
+
+def count_keyword_users(db: Session, keyword: str) -> int:
+    """统计关键字命中用户的总数（分页预留）。"""
+    like = f"%{keyword}%"
+    stmt = (
+        select(func.count(User.uid))
+        .where(
+            User.deleted_at.is_(None),
+            or_(User.username.like(like), User.nickname.like(like)),
+        )
+    )
+    return db.execute(stmt).scalar_one()
