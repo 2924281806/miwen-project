@@ -287,7 +287,12 @@ export default function UserProfile() {
                 </div>
               )}
             </div>
-            <div className={styles.signature}>{userInfo?.signature || ""}</div>
+            <div className={styles.signature}>
+              个人简介：
+              <span className={styles.signatureText}>
+                {userInfo?.signature || ""}
+              </span>
+            </div>
           </div>
           {userInfo?.uid === currentUserInfo?.uid ? (
             <Button className={styles.followBtn} onClick={updateUserInfo}>
@@ -358,7 +363,7 @@ export default function UserProfile() {
               block
               className={styles.startBtn}
               onClick={() => {
-                routePush("topics/write");
+                routePush(`/topics/write`);
               }}
             >
               <PlusOutlined />

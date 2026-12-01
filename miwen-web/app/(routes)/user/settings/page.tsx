@@ -6,6 +6,8 @@ import {
   updateProfile,
   uploadImage,
 } from "@/app/lib/api";
+import { useUserStore } from "@/app/store/userStore";
+import type { UserInfo } from "@/app/types/user";
 import { getCroppedImg } from "@/app/utils/crop";
 import { FormOutlined, UserOutlined } from "@ant-design/icons";
 import type { UploadProps } from "antd";
@@ -65,19 +67,21 @@ const ProfilePage = () => {
   const [avatarUrl, setAvatarUrl] = useState("");
   // ✅ 保存原图File和原图名称
   const [originFile, setOriginFile] = useState<File | null>(null);
+  const setUserInfo = useUserStore((state) => state.setUserInfo);
 
   useEffect(() => {
-    const init = async () => {
-      const res = await getMyUser();
-      if (res.code !== 200) {
-        message.error(res.msg || "获取用户信息失败，请稍后重试");
-        return;
-      }
-      form.setFieldsValue(res.data as ProfileForm);
-      setAvatarUrl(res.data?.avatar || "");
-    };
     init();
   }, []);
+  const init = async () => {
+    const res = await getMyUser();
+    if (res.code !== 200) {
+      message.error(res.msg || "获取用户信息失败，请稍后重试");
+      return;
+    }
+    setUserInfo(res.data as UserInfo);
+    form.setFieldsValue(res.data as ProfileForm);
+    setAvatarUrl(res.data?.avatar || "");
+  };
   const onCropComplete = useCallback(
     (_croppedArea: any, croppedAreaPixels: any) => {
       setCroppedAreaPixels(croppedAreaPixels);
@@ -154,6 +158,7 @@ const ProfilePage = () => {
         message.error(res.msg || "保存失败，请稍后重试");
         return;
       }
+      init();
       message.success("资料保存成功，正在跳转个人主页");
       router.push(`/user/${res.data?.uid}`);
     } catch (e) {
