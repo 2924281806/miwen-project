@@ -64,7 +64,7 @@ const App = () => {
     try {
       const res = await logout();
       if (res?.code === 200) {
-        router.push("/login");
+        router.push("/");
         useUserStore.getState().triggerRefreshUser(false);
         userLogout();
       }
@@ -164,7 +164,7 @@ const App = () => {
                           <span className={styles["user-icon"]}>
                             <UserOutlined />
                           </span>
-                          {userInfo.username}
+                          个人详情
                         </Link>
                         <Link
                           href={`/user/settings`}
@@ -173,7 +173,7 @@ const App = () => {
                           <span className={styles["user-icon"]}>
                             <SettingOutlined />
                           </span>
-                          个人设置页
+                          个人设置
                         </Link>
                         <div className={styles["menu-items"]}>
                           <span className={styles["user-icon"]}>

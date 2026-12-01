@@ -11,7 +11,7 @@ import {
 } from "@/app/lib/api";
 import { getUserState } from "@/app/store/userStore";
 import { CreatePostDto, HotTopicsImageOut } from "@/app/types/topic";
-import { CaretDownFilled, CaretUpFilled } from "@ant-design/icons";
+import { CaretUpFilled } from "@ant-design/icons";
 import { Carousel, message, Typography } from "antd";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -265,13 +265,6 @@ export default function Home() {
                     >
                       <CaretUpFilled />
                       {voted ? "已赞同" : "赞同"} {item.votes}
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.downBtn}
-                      aria-label="反对"
-                    >
-                      <CaretDownFilled />
                     </button>
                   </div>
                   <button type="button" className={styles.actionItem}>

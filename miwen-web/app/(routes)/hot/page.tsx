@@ -3,7 +3,7 @@ import { PlainText } from "@/app/components/Dompurify";
 import SiderRight from "@/app/components/SiderRight";
 import { getHotPostList } from "@/app/lib/api";
 import { CreatePostDto } from "@/app/types/topic";
-import { FireFilled, ShareAltOutlined } from "@ant-design/icons";
+import { FireFilled } from "@ant-design/icons";
 import { Typography } from "antd";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -51,10 +51,6 @@ export default function Hot() {
                     <span className={styles.metaHeat}>
                       <FireFilled />
                       {item.votes}
-                    </span>
-                    <span className={styles.metaShare}>
-                      <ShareAltOutlined />
-                      分享
                     </span>
                   </div>
                 </div>

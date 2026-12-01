@@ -72,16 +72,15 @@
       }
     }
   }
-  .cropContainer {
-    position: relative;
-    height: 320px;
-    background: #333;
-  }
-  .zoomSlider {
-    margin-top: 16px;
-  }
 }
-
+.cropContainer {
+  position: relative;
+  height: 320px;
+  background: #333;
+}
+.zoomSlider {
+  margin-top: 16px;
+}
 .updateTitle {
   text-align: center;
 }

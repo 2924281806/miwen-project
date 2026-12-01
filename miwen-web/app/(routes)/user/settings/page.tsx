@@ -339,6 +339,7 @@ const ProfilePage = () => {
         open={avatarModalOpen}
         title="裁剪头像"
         width={480}
+        onCancel={() => setAvatarModalOpen(false)}
         footer={[
           <Button key="cancel" onClick={() => setAvatarModalOpen(false)}>
             取消
