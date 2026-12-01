@@ -18,7 +18,10 @@ export interface UserInfo {
   is_follow?: number;
   /** 是否是管理员：0不是，1是 */
   is_admin?: number;
-  /** 评论列表 */
+  /** 关注者总数 */
+  followers?: number;
+  /** 关注了别人的人数 */
+  following?: number;
 }
 
 // 注册入参
@@ -33,10 +36,11 @@ export interface RefreshTokenDto {
   refresh_token: string;
 }
 
-// 更新个人资料入参（avatar / bio）
+// 更新个人资料入参（avatar / signature / nickname）
 export interface UpdateProfileDto {
   avatar?: string;
-  bio?: string;
+  signature?: string;
+  nickname?: string;
 }
 
 // 登录返回的 token 信息（对齐后端 TokenOut）

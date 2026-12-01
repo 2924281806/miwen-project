@@ -1,0 +1,99 @@
+.layout {
+  min-height: calc(100vh - 64px);
+  background: #f5f7fa;
+  .sider {
+    background: #fff;
+    .siderContent {
+      padding: 24px;
+      .siderTitle {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 16px;
+      }
+      .siderItem {
+        padding: 10px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        margin-bottom: 4px;
+      }
+      .siderActive {
+        background: transparent;
+        color: #333;
+      }
+      .siderHover {
+        background: #e8f3ff;
+        color: #165dff;
+      }
+    }
+  }
+  .content {
+    padding: 0 12px;
+    .card {
+      max-width: 720px;
+      border-radius: 8px;
+      .avatarContainer {
+        text-align: center;
+        margin-bottom: 28px;
+        .avatarPreview {
+          position: relative;
+          display: inline-block;
+          .avatarImg {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: inline-block;
+          }
+          .avatarHover {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.4);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.2s;
+            width: 120px;
+            height: 120px;
+          }
+        }
+        .avatarTip {
+          margin-top: 8px;
+          color: #888;
+          font-size: 12px;
+        }
+      }
+      .submitButton {
+        margin-top: 24px;
+        text-align: center;
+      }
+    }
+  }
+  .cropContainer {
+    position: relative;
+    height: 320px;
+    background: #333;
+  }
+  .zoomSlider {
+    margin-top: 16px;
+  }
+}
+
+.updateTitle {
+  text-align: center;
+}
+.updateForm {
+  width: 400px;
+  margin: 0 auto !important;
+}
+.profileForm {
+  width: 600px;
+}
+
+.userIcon {
+  font-size: 14px;
+  margin-right: 6px;
+}

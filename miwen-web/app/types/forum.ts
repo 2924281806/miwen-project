@@ -21,6 +21,7 @@ export interface ForumListDto {
   content: string;
   topic_id: number;
   topicTitle?: string;
+  comment_id: number; // 最新评论ID
 }
 
 export interface PageResult<T> {

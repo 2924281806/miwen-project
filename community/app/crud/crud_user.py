@@ -195,3 +195,27 @@ def count_keyword_users(db: Session, keyword: str) -> int:
         )
     )
     return db.execute(stmt).scalar_one()
+
+def count_followers_by_uid(db: Session, uid: str) -> int:
+    """统计用户关注者总数（不分页）。"""
+    stmt = select(func.count(UserFollow.follower_uid)).where(
+        UserFollow.following_uid == uid,
+    )
+    return db.execute(stmt).scalar_one()
+
+def count_following_by_uid(db: Session, uid: str) -> int:
+    """统计用户关注的总数（不分页）。"""
+    stmt = select(func.count(UserFollow.following_uid)).where(
+        UserFollow.follower_uid == uid,
+    )
+    return db.execute(stmt).scalar_one()
+
+def update_password(db: Session, uid: str, new_password: str) -> User:
+    """更新用户密码。"""
+    user = get_user_by_uid(db, uid)
+    if user is None:
+        return None
+    user.password_hash = new_password
+    db.commit()
+    db.refresh(user)
+    return user

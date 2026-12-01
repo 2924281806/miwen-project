@@ -29,6 +29,7 @@ from app.schemas.user import (
     UserPublicOut,
     UserRegister,
     UserUpdate,
+    UserUpdatePassword,
 )
 from app.utils.jwt_util import (
     TOKEN_TYPE_REFRESH,
@@ -182,7 +183,7 @@ def read_me(current_user: User = Depends(get_current_user)) -> ApiResponse[UserO
     "/updateUser",
     response_model=ApiResponse[UserOut],
     summary="修改当前登录用户资料",
-    description="仅允许修改 avatar（头像）与 bio（个性签名），username / email 不可修改。",
+    description="仅允许修改 avatar（头像）、signature（个性签名）、nickname（昵称），username / email 不可修改。",
 )
 def update_me(
     payload: UserUpdate,
@@ -193,11 +194,6 @@ def update_me(
     update_data = payload.model_dump(exclude_unset=True)
     if not update_data:
         raise BadRequestException("没有需要更新的字段")
-
-    # 前端字段 bio 对应数据库字段 signature
-    if "bio" in update_data:
-        update_data["signature"] = update_data.pop("bio")
-
     user = crud_user.update_user(db, current_user, update_data)
     logger.info("用户修改资料 | uid=%s fields=%s", user.uid, list(update_data.keys()))
     return ApiResponse.ok(UserOut.model_validate(user), msg="资料更新成功")
@@ -223,6 +219,10 @@ def read_user(
         1 if crud_user.is_following(db, follower_uid=current_user.uid, following_uid=user.uid) else 0
     )
     data.points = crud_topic.count_topics_by_uid(db, user.uid)
+    # 别人关注了我人数
+    data.followers = crud_user.count_followers_by_uid(db, user.uid)
+    # 关注了别人的人数
+    data.following = crud_user.count_following_by_uid(db, user.uid)
     return ApiResponse.ok(data)
 
 
@@ -271,3 +271,28 @@ def unfollow_user(
 
     logger.info("用户取消关注 | follower_id=%s following_id=%s", current_user.uid, uid)
     return ApiResponse.ok(None, msg="取消关注成功")
+
+@user_router.post(
+    "/updatePassword",
+    response_model=ApiResponse[None],
+    summary="修改用户密码",
+    description="当前登录用户修改密码，旧密码错误返回错误。",
+)
+def update_password(
+    payload: UserUpdatePassword,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> ApiResponse[None]:
+    """修改自己的密码。"""
+    account = current_user.username or str(current_user.email or "")
+    user = crud_user.get_user_by_account(db, account)
+    if user is None:
+        raise NotFoundException("用户不存在")
+    if not verify_password(payload.old_password, user.password_hash):
+        raise BadRequestException("原密码不正确")
+    if payload.old_password == payload.new_password:
+        raise BadRequestException("新密码不能与原密码相同")
+    if payload.new_password != payload.confirm_password:
+        raise BadRequestException("新密码与确认密码不一致")
+    crud_user.update_password(db, current_user.uid, get_password_hash(payload.new_password))
+    return ApiResponse.ok(None, msg="密码更新成功")

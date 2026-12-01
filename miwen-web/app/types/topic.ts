@@ -54,6 +54,7 @@ export interface CreatePostDto {
   topicTitle?: string; // 帖子标题
   name?: string; // 圈子名称
   description?: string; // 圈子描述
+  comment_id: number; // 最新评论ID
 }
 
 export interface HotTopicsImageOut {

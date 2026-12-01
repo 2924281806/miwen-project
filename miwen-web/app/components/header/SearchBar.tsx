@@ -25,7 +25,7 @@ export default function SearchBar() {
       <Form.Item name="keyword" style={{ marginBottom: 0 }}>
         <Input
           type="text"
-          placeholder="搜索问题..."
+          placeholder="请输入搜索内容..."
           className={styles["input-search"]}
           onPressEnter={() => form.submit()}
         />

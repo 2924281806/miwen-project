@@ -7,6 +7,7 @@ import logo from "@/public/logo.svg";
 import {
   PlusOutlined,
   PoweroffOutlined,
+  SettingOutlined,
   UserOutlined,
 } from "@ant-design/icons";
 import { Avatar, Layout, Popover, PopoverProps } from "antd";
@@ -63,7 +64,7 @@ const App = () => {
     try {
       const res = await logout();
       if (res?.code === 200) {
-        router.push(location.pathname);
+        router.push("/login");
         useUserStore.getState().triggerRefreshUser(false);
         userLogout();
       }
@@ -165,6 +166,15 @@ const App = () => {
                           </span>
                           {userInfo.username}
                         </Link>
+                        <Link
+                          href={`/user/settings`}
+                          className={styles["menu-items"]}
+                        >
+                          <span className={styles["user-icon"]}>
+                            <SettingOutlined />
+                          </span>
+                          个人设置页
+                        </Link>
                         <div className={styles["menu-items"]}>
                           <span className={styles["user-icon"]}>
                             <PoweroffOutlined />
@@ -175,11 +185,15 @@ const App = () => {
                     }
                   >
                     <div className={styles["items-center"]}>
-                      <Avatar
-                        src={userInfo.avatar ?? defaultAvatar}
-                        size="medium"
-                        className={styles["rounded-full"]}
-                      />
+                      {userInfo.avatar ? (
+                        <Avatar
+                          src={userInfo.avatar}
+                          size="medium"
+                          className={styles["rounded-full"]}
+                        />
+                      ) : (
+                        <Avatar size={34} icon={<UserOutlined />} />
+                      )}
                     </div>
                   </Popover>
                 </div>

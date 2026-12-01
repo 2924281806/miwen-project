@@ -275,3 +275,26 @@ def count_keyword_forums(db: Session, keyword: str) -> int:
         )
     )
     return db.execute(stmt).scalar_one()
+
+def get_join_forum_list(db: Session, uid: str, offset: int = 0, limit: int = 10) -> List[Forum]:
+    """查询用户加入的圈子：forum_members 有记录即代表已加入（is_join=1），按加入时间倒序。"""
+    stmt = (
+        select(Forum)
+        .join(ForumMember, ForumMember.forum_id == Forum.forum_id)
+        .where(ForumMember.uid == uid, Forum.deleted_at.is_(None))
+        .order_by(ForumMember.created_at.desc())
+        .offset(offset)
+        .limit(limit)
+    )
+    return list(db.execute(stmt).scalars().all())
+
+
+def count_join_forum_list(db: Session, uid: str) -> int:
+    """统计用户加入的圈子数量（forum_members 记录数，排除已删除圈子）。"""
+    stmt = (
+        select(func.count())
+        .select_from(ForumMember)
+        .join(Forum, Forum.forum_id == ForumMember.forum_id)
+        .where(ForumMember.uid == uid, Forum.deleted_at.is_(None))
+    )
+    return int(db.execute(stmt).scalar() or 0)

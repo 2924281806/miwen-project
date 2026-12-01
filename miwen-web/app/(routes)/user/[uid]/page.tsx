@@ -3,7 +3,7 @@
 import { PlainText, SafeHtml } from "@/app/components/Dompurify";
 import {
   followUser,
-  getForumList,
+  getJoinForumList,
   getPostList,
   listCommentsByUid,
   listFavoriteTopicsByUid,
@@ -18,20 +18,13 @@ import { useRouterPush } from "@/app/utils/routes";
 import {
   HighlightOutlined,
   PlusOutlined,
-  SearchOutlined,
   UserOutlined,
 } from "@ant-design/icons";
 import { Avatar, Button, message, Pagination, Typography } from "antd";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./user.module.scss";
-/** 右侧关注列表 */
-const FOLLOW_ITEMS = [
-  { label: "关注的话题", count: 0 },
-  { label: "关注的专栏", count: 0 },
-  { label: "关注的问题", count: 0 },
-];
 
 export type TabKey = "topics" | "answer" | "group" | "favorite";
 export type TabItem = CreatePostDto | ForumListDto;
@@ -39,15 +32,14 @@ export type TabItem = CreatePostDto | ForumListDto;
 interface TabMeta {
   key: TabKey;
   label: string;
-  type: "topic" | "group";
 }
 
 /** tab 元信息：静态定义在模块层，不随渲染重建，也不放进 state */
 const TAB_META: TabMeta[] = [
-  { key: "topics", label: "帖子", type: "topic" },
-  { key: "answer", label: "回答", type: "topic" },
-  { key: "group", label: "圈子", type: "group" },
-  { key: "favorite", label: "收藏", type: "topic" },
+  { key: "topics", label: "帖子" },
+  { key: "answer", label: "回答" },
+  { key: "group", label: "圈子" },
+  { key: "favorite", label: "收藏" },
 ];
 
 interface TabState {
@@ -84,6 +76,9 @@ export default function UserProfile() {
 
   const currentUserInfo = useUserStore((state) => state.userInfo);
   const routePush = useRouterPush();
+  // 用 ref 读取最新 tabsData，避免 effect 因 tabsData 变化而反复触发
+  const tabsRef = useRef(tabsData);
+  tabsRef.current = tabsData;
 
   /** 加载指定 tab 的数据：按 key 合并进 state，避免并发请求整份覆盖 */
   const loadTab = useCallback(
@@ -111,7 +106,7 @@ export default function UserProfile() {
           total = res.data.total || 0;
           list = res.data.lists || [];
         } else if (key === "group") {
-          const res = await getForumList({
+          const res = await getJoinForumList({
             uid: Number(uid),
             page,
             pageSize: 10,
@@ -141,6 +136,15 @@ export default function UserProfile() {
   );
 
   useEffect(() => {
+    // TAB_META.forEach((tab) => loadTab(tab.key, 1));
+
+    const state = tabsRef.current[activeTab];
+    if (state.list.length === 0 && state.count === 0) {
+      loadTab(activeTab, state.page);
+    }
+  }, [activeTab, uid, loadTab]);
+
+  useEffect(() => {
     if (!uid) return;
     otherUserInfo(String(uid))
       .then((res) => {
@@ -152,10 +156,10 @@ export default function UserProfile() {
       .catch(() => {
         message.error("获取用户信息失败");
       });
+
     // 切换用户时重置全部 tab，再并行加载，各自按 key 合并互不影响
     setTabsData(createInitialTabs());
-    TAB_META.forEach((tab) => loadTab(tab.key, 1));
-  }, [uid, loadTab]);
+  }, [uid]);
   // 切换关注状态
   const toggleFollow = async () => {
     if (!userInfo) return;
@@ -183,31 +187,34 @@ export default function UserProfile() {
   };
   // 跳转修改资料页面
   const updateUserInfo = () => {
-    routePush(`/user/update/${currentUserInfo?.uid}`);
+    routePush(`/user/settings`);
   };
   // 切换展开全文状态
   const toggleExpand = (id: number) => {
     setExpandMap((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const renderContent = (id: number, title: string, content: string) => (
-    <div className={styles.card} key={id}>
+  const renderContent = (
+    key: number,
+    href: string,
+    title: string,
+    content: string,
+  ) => (
+    <div className={styles.card} key={key}>
       <h2 className={styles.cardTitle}>
-        <Link href={activeTab === "group" ? `/group/${id}` : `/topics/${id}`}>
-          {title}
-        </Link>
+        <Link href={href}>{title}</Link>
       </h2>
       <div className={styles.cardBody}>
         <Typography.Paragraph
           ellipsis={{
-            rows: 4,
+            rows: 3,
             expandable: true,
-            expanded: expandMap[id],
+            expanded: expandMap[key],
             symbol: "阅读全文",
-            onExpand: () => toggleExpand(id),
+            onExpand: () => toggleExpand(key),
           }}
         >
-          {expandMap[id] ? <SafeHtml html={content} /> : PlainText(content)}
+          {expandMap[key] ? <SafeHtml html={content} /> : PlainText(content)}
         </Typography.Paragraph>
       </div>
     </div>
@@ -217,10 +224,43 @@ export default function UserProfile() {
     loadTab(activeTab, page);
   };
 
-  const currentTab =
-    TAB_META.find((tab) => tab.key === activeTab) ?? TAB_META[0];
   const currentData = tabsData[activeTab];
 
+  const renderItem = (item: TabItem) => {
+    if (activeTab === "topics") {
+      const topic = item;
+      return renderContent(
+        topic.topic_id,
+        `/topics/${topic.topic_id}`,
+        topic.title,
+        topic.content,
+      );
+    } else if (activeTab === "group") {
+      const group = item;
+      return renderContent(
+        group.forum_id,
+        `/group/${group.forum_id}`,
+        group.name || "",
+        group.description || "",
+      );
+    } else if (activeTab === "answer") {
+      const answer = item;
+      return renderContent(
+        answer.comment_id,
+        `/topics/${answer.topic_id}`,
+        answer.topicTitle || "回复",
+        answer.content,
+      );
+    } else {
+      const favorite = item;
+      return renderContent(
+        favorite.topic_id,
+        `/topics/${favorite.topic_id}`,
+        favorite.title,
+        favorite.content,
+      );
+    }
+  };
   return (
     <div className={styles.profilePage}>
       <div className={styles.topCard}>
@@ -238,13 +278,16 @@ export default function UserProfile() {
             src={userInfo?.avatar || undefined}
           />
           <div className={styles.identity}>
-            <h1 className={styles.nickname}>{userInfo?.nickname || ""}</h1>
-            {userInfo?.created_at && (
-              <div className={styles.detailItem}>
-                <span className={styles.detailLabel}>注册时间:</span>
-                {userInfo.created_at.slice(0, 10)}
-              </div>
-            )}
+            <div className={styles.nicknameContainer}>
+              <h1 className={styles.nickname}>{userInfo?.nickname || ""}</h1>
+              {userInfo?.created_at && (
+                <div className={styles.detailItem}>
+                  <span className={styles.detailLabel}>注册时间:</span>
+                  {userInfo.created_at.slice(0, 10)}
+                </div>
+              )}
+            </div>
+            <div className={styles.signature}>{userInfo?.signature || ""}</div>
           </div>
           {userInfo?.uid === currentUserInfo?.uid ? (
             <Button className={styles.followBtn} onClick={updateUserInfo}>
@@ -269,10 +312,8 @@ export default function UserProfile() {
               onClick={() => setActiveTab(tab.key)}
             >
               {tab.label}
-              {tabsData[tab.key].count}
             </span>
           ))}
-          <SearchOutlined className={styles.searchIcon} />
         </div>
       </div>
       {/* 内容区：左主右辅 */}
@@ -280,17 +321,7 @@ export default function UserProfile() {
         <div className={styles.mainCol}>
           {currentData.list.length > 0 ? (
             <div className={styles.pagination}>
-              {currentData.list.map((item) =>
-                renderContent(
-                  currentTab.type === "group" ? item.forum_id : item.topic_id,
-                  currentTab.type === "group"
-                    ? item.name || ""
-                    : item.topicTitle || item.title || "",
-                  currentTab.type === "group"
-                    ? item.description || ""
-                    : item.content || "",
-                ),
-              )}
+              {currentData.list.map((item) => renderItem(item))}
               {currentData.count > 10 && (
                 <Pagination
                   current={currentData.page}
@@ -339,22 +370,16 @@ export default function UserProfile() {
           <div className={styles.statsCard}>
             <div className={styles.statsItem}>
               <span className={styles.statsLabel}>关注了</span>
-              <strong className={styles.statsValue}>0</strong>
+              <strong className={styles.statsValue}>
+                {userInfo?.following || 0}
+              </strong>
             </div>
             <div className={styles.statsItem}>
               <span className={styles.statsLabel}>关注者</span>
-              <strong className={styles.statsValue}>0</strong>
+              <strong className={styles.statsValue}>
+                {userInfo?.followers || 0}
+              </strong>
             </div>
-          </div>
-
-          {/* 关注列表 */}
-          <div className={styles.followListCard}>
-            {FOLLOW_ITEMS.map((item) => (
-              <div className={styles.followItem} key={item.label}>
-                <span>{item.label}</span>
-                <span className={styles.followCount}>{item.count}</span>
-              </div>
-            ))}
           </div>
         </div>
       </div>

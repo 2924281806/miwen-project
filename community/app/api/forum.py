@@ -282,3 +282,31 @@ def leave_forum(
 
     logger.info("用户退出圈子 | uid=%s forum_id=%s", current_user.uid, forum.forum_id)
     return ApiResponse.ok(_forum_out(forum, current_user, db), msg="退出成功")
+
+@forum_router.get(
+    "/joinForumList",
+    response_model=ApiResponse[PageResult[ForumOut]],
+    summary="查询用户加入的圈子列表",
+    description="查询用户加入的圈子列表（游客可访问）；登录后附带当前用户的加入状态 is_join，未登录恒为 0。",
+)
+def get_join_forum_list(
+    uid: Optional[str] = Query(None, max_length=32, description="用户uid"),
+    db: Session = Depends(get_db),
+    page: int = Query(1, ge=1, description="页码，从 1 开始"),
+    pageSize: int = Query(10, ge=1, le=100, description="每页条数，1-100"),
+    current_user: Optional[User] = Depends(get_optional_user),
+) -> ApiResponse[PageResult[ForumOut]]:
+    """查询用户加入的圈子列表：以 forum_members 记录（is_join）判断是否已加入，分页返回。"""
+    if not uid:
+        raise BadRequestException("缺少用户uid")
+    offset = (page - 1) * pageSize
+    forums = crud_forum.get_join_forum_list(db, uid, offset=offset, limit=pageSize)
+    lists = [_forum_out(forum, current_user, db) for forum in forums]
+    total = crud_forum.count_join_forum_list(db, uid)
+    data = PageResult[ForumOut].create(
+        lists=lists,
+        total=total,
+        page=page,
+        pageSize=pageSize,
+    )
+    return ApiResponse.ok(data, msg="查询成功")

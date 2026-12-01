@@ -151,6 +151,7 @@
     flex: 1;
     display: flex;
     flex-direction: column;
+    width: calc(100% - 88px);
   }
 
   .cardHead {

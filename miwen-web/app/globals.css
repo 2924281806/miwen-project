@@ -33,3 +33,7 @@ body {
 .tox .tox-edit-area::before {
   border: none !important;
 }
+
+.avatar-hover:hover {
+  opacity: 1 !important;
+}

@@ -77,17 +77,18 @@ class LogoutRequest(BaseModel):
 
 
 class UserUpdate(BaseModel):
-    """修改个人资料请求：只允许改头像和个性签名，禁止改 username / email。"""
+    """修改个人资料请求：只允许改头像、个性签名、昵称，禁止改 username / email。"""
 
     model_config = ConfigDict(
         extra="forbid",
-        json_schema_extra={"example": {"avatar": "https://cdn.example.com/a.png", "bio": "这个人很懒"}},
+        json_schema_extra={"example": {"avatar": "https://cdn.example.com/a.png", "signature": "这个人很懒"}},
     )
 
     avatar: Optional[str] = Field(None, max_length=255, description="头像地址")
-    bio: Optional[str] = Field(None, max_length=500, description="个性签名（对应数据库 signature 字段）")
-
-    @field_validator("avatar", "bio")
+    signature: Optional[str] = Field(None, max_length=500, description="个性签名（对应数据库 signature 字段）")
+    nickname: Optional[str] = Field(None, max_length=50, description="昵称（对应数据库 nickname 字段）")
+    
+    @field_validator("avatar", "signature", "nickname")
     @classmethod
     def strip_text(cls, value: Optional[str]) -> Optional[str]:
         if value is None:
@@ -132,6 +133,9 @@ class UserPublicOut(BaseModel):
     points: int
     created_at: datetime
     is_follow: int = Field(0, description="当前登录用户是否关注该用户：0未关注，1已关注")
+    followers: int = Field(0, description="关注了我人数")
+    following: int = Field(0, description="我关注了人数")
+
 
 
 class TokenOut(BaseModel):
@@ -149,3 +153,15 @@ class RefreshTokenOut(BaseModel):
     access_token: str
     token_type: str = "bearer"
     expires_in: int = Field(..., description="access_token 有效秒数")
+
+class UserUpdatePassword(BaseModel):
+    """修改用户密码请求。"""
+
+    old_password: str = Field(..., min_length=6, max_length=72, description="旧密码")
+    new_password: str = Field(..., min_length=6, max_length=72, description="新密码")
+    confirm_password: str = Field(..., min_length=6, max_length=72, description="确认新密码")
+    @model_validator(mode="after")
+    def check_passwords(self) -> "UserUpdatePassword":
+        if self.new_password != self.confirm_password:
+            raise ValueError("新密码与确认密码不一致")
+        return self

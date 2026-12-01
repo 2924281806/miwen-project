@@ -8,19 +8,19 @@ import type {
   PageResult,
 } from "@/app/types/forum";
 import type {
-  CommentOut,
-  CreatePostDto,
-  CreatePostParams,
-  GetPostParams,
-  HotTopicsImageOut,
-} from "@/app/types/topic";
-import type {
   SearchCommentItem,
   SearchForumItem,
   SearchReplyItem,
   SearchTopicItem,
   SearchUserItem,
 } from "@/app/types/search";
+import type {
+  CommentOut,
+  CreatePostDto,
+  CreatePostParams,
+  GetPostParams,
+  HotTopicsImageOut,
+} from "@/app/types/topic";
 import type {
   ApiResult,
   LoginDto,
@@ -60,7 +60,7 @@ export const refreshToken = async (data: RefreshTokenDto) => {
 
 /**
  * 更新个人资料
- * 仅允许修改 avatar（头像）与 bio（个性签名），username / email 不可修改
+ * 仅允许修改 avatar（头像）、signature（个性签名）、nickname（昵称），username / email 不可修改
  * ⚠️ 原代码函数名 login 是错误命名，改成 updateProfile
  */
 export const updateProfile = async (data: UpdateProfileDto) => {
@@ -336,5 +336,22 @@ export const getSearchReplies = async (params: GetPostParams) => {
   const res = await request.get<ApiResult<PageResult<SearchReplyItem>>>(
     `/api/common/searchReplies?keyword=${params.keyword}&page=${params.page}&pageSize=${params.pageSize}`,
   );
+  return res.data;
+};
+
+// 查询用户加入的圈子列表（游客可访问）
+export const getJoinForumList = async (params: ForumListDtoParams) => {
+  const res = await request.get<ApiResult<PageResult<ForumListDto>>>(
+    `/api/forum/joinForumList?uid=${params.uid}&page=${params.page}&pageSize=${params.pageSize}`,
+  );
+  return res.data;
+};
+
+export const updatePassword = async (params: {
+  old_password: string;
+  new_password: string;
+  confirm_password: string;
+}) => {
+  const res = await request.post<ApiResult>(`/api/user/updatePassword`, params);
   return res.data;
 };
