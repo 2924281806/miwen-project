@@ -22,6 +22,7 @@ export interface AuthorDto {
   level: number;
   posts: number; // 发帖数
   fans: number; // 粉丝数（关注功能上线前恒为 0）
+  is_follow: number; // 当前用户是否已关注：0否1是（游客恒为0）
 }
 
 // 帖子返回结构（对齐后端 TopicOut，列表/发帖/改帖复用）

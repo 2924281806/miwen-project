@@ -113,6 +113,8 @@ class AuthorOut(BaseModel):
     level: int = Field(0, description="用户等级")
     posts: int = Field(0, description="发帖数")
     fans: int = Field(0, description="粉丝数（关注功能上线前恒为 0）")
+    is_follow: int = Field(0, description="当前用户是否关注该作者：0否1是（未登录恒为0）")
+
 
 
 class TopicOut(BaseModel):

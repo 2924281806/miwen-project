@@ -318,6 +318,9 @@ def get_topic_list_detail(
             level=author_user.level,
             posts=crud_topic.count_topics_by_uid(db, topic.uid),
             fans=0,
+            is_follow = (
+                1 if crud_user.is_following(db, follower_uid=current_user.uid, following_uid=author_user.uid) else 0
+            )
         )
     return ApiResponse.ok(out)
 

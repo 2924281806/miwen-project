@@ -53,6 +53,7 @@ export default function TopicDetail() {
       if (res.code === 200) {
         setLoading(false);
         setTopicDetail(res.data);
+        setFollowing(res.data?.author?.is_follow === 1 || false);
         // 面包屑：查询帖子所属圈子名称
         if (res.data?.forum_id) {
           try {
@@ -70,11 +71,13 @@ export default function TopicDetail() {
       } else {
         message.error(res.msg);
         setTopicDetail(null);
+        setFollowing(false);
         setLoading(false);
       }
     };
     init();
   }, [tid]);
+  const author = topicDetail?.author;
 
   /** 点赞 / 取消点赞（未登录提示） */
   const handleVote = async () => {
@@ -185,8 +188,6 @@ export default function TopicDetail() {
       message.error("评论失败，请稍后重试");
     }
   };
-
-  const author = topicDetail?.author;
 
   return loading ? (
     <Empty
@@ -325,7 +326,7 @@ export default function TopicDetail() {
                 icon={<PlusOutlined />}
                 onClick={() => toggleFollow(parseInt(author?.uid || ""))}
               >
-                关注作者
+                {following ? "已关注" : "关注作者"}
               </Button>
               <Button
                 className={styles["msg-btn"]}
