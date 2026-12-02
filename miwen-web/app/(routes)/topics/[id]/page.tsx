@@ -16,6 +16,7 @@ import {
 } from "@/app/lib/api";
 import { getUserState } from "@/app/store/userStore";
 import type { CreatePostDto } from "@/app/types/topic";
+import { useRouterPush } from "@/app/utils/routes";
 import { timeAgo } from "@/app/utils/time";
 import {
   CommentOutlined,
@@ -35,6 +36,7 @@ import { useEffect, useState } from "react";
 import styles from "./detail.module.scss";
 
 export default function TopicDetail() {
+  const routePush = useRouterPush();
   const params = useParams();
   const tid = Number(params.id);
   const [topicDetail, setTopicDetail] = useState<CreatePostDto | null>(null);
@@ -331,7 +333,7 @@ export default function TopicDetail() {
               <Button
                 className={styles["msg-btn"]}
                 icon={<MailOutlined />}
-                onClick={() => message.info("私信功能开发中，敬请期待")}
+                onClick={() => routePush(`/chat?uid=${author?.uid}`)}
               >
                 发私信
               </Button>

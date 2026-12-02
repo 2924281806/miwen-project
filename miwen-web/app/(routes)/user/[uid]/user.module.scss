@@ -94,13 +94,26 @@
         color: #056de8;
       }
 
-      &.followed {
+      .followed {
         border-color: #d0d5dc;
         color: #8590a6;
 
         &:hover {
           border-color: #d0d5dc;
           color: #5f6c7f;
+        }
+      }
+      .messageBtn {
+        border-color: #056de8;
+        color: #056de8;
+        flex-shrink: 0;
+        font-weight: 500;
+        margin-left: 8px;
+        margin-top: 20px;
+
+        &:hover {
+          border-color: #056de8;
+          color: #056de8;
         }
       }
     }

@@ -1,0 +1,676 @@
+// 私信模块：PC 双栏 + 右侧接口标注面板
+// 主色 #165DFF / 选中 #E8F3FF / 对方气泡 #F2F3F5 / 在线 #52C41A
+.page {
+  background: #f5f7fa;
+}
+
+/* ==================== 整体布局 ==================== */
+.wrapper {
+  box-sizing: border-box;
+  display: flex;
+  gap: 12px;
+  height: calc(100vh - 64px);
+  min-height: 560px;
+  padding: 12px;
+}
+
+/* ==================== 左侧会话列表（固定 320px） ==================== */
+.convSider {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  padding: 16px;
+  width: 320px;
+}
+
+.convHeader {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.convTitle {
+  color: #1d2129;
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.convSearch {
+  border-radius: 6px;
+}
+
+.convTabs {
+  border-bottom: 1px solid #f2f3f5;
+  display: flex;
+  gap: 20px;
+  margin: 8px 0 4px;
+}
+
+.convTab {
+  color: #4e5969;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 8px 0;
+  position: relative;
+
+  &:hover {
+    color: #165dff;
+  }
+
+  &.tabActive {
+    color: #165dff;
+    font-weight: 600;
+
+    &::after {
+      background: #165dff;
+      border-radius: 2px;
+      bottom: -1px;
+      content: "";
+      height: 2px;
+      left: 0;
+      position: absolute;
+      right: 0;
+    }
+  }
+}
+
+.tabBadge {
+  margin-left: 4px;
+}
+
+.convListWrap {
+  flex: 1;
+  margin-top: 4px;
+  overflow-y: auto;
+}
+
+.emptyWrap {
+  padding: 32px 0;
+  text-align: center;
+}
+
+.emptyHint {
+  color: #86909c;
+  font-size: 12px;
+  margin: 4px 0 0;
+}
+
+.linkText {
+  color: #165dff;
+  cursor: pointer;
+  margin: 0 2px;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.convItem {
+  align-items: center;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  gap: 10px;
+  margin-bottom: 4px;
+  padding: 10px;
+  transition: background 0.2s;
+
+  &:hover:not(.active) {
+    background: #f5f7fa;
+  }
+
+  &.active {
+    background: #e8f3ff;
+  }
+}
+
+.convAvatarWrap {
+  flex-shrink: 0;
+}
+
+.convItemInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.convItemTop {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.convName {
+  color: #1d2129;
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.convTime {
+  color: #86909c;
+  flex-shrink: 0;
+  font-size: 12px;
+}
+
+.convItemBottom {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.convLastMsg {
+  color: #86909c;
+  flex: 1;
+  font-size: 13px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.unreadBadge {
+  flex-shrink: 0;
+}
+
+/* ==================== 右侧聊天面板（弹性占宽） ==================== */
+.chatContent {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.chatHeader {
+  align-items: center;
+  border-bottom: 1px solid #f2f3f5;
+  display: flex;
+  flex-shrink: 0;
+  height: 64px;
+  justify-content: space-between;
+  padding: 0 20px;
+}
+
+.headerLeft {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+}
+
+.backBtn {
+  align-items: center;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: #4e5969;
+  cursor: pointer;
+  display: none;
+  font-size: 16px;
+  height: 32px;
+  justify-content: center;
+  width: 32px;
+
+  &:hover {
+    background: #f2f3f5;
+    color: #165dff;
+  }
+}
+
+.headerUser {
+  min-width: 0;
+}
+
+.headerName {
+  color: #1d2129;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.headerStatus {
+  align-items: center;
+  color: #86909c;
+  display: flex;
+  font-size: 12px;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.statusDotOnline {
+  background: #52c41a;
+  border-radius: 50%;
+  height: 8px;
+  width: 8px;
+}
+
+.statusDotOffline {
+  background: transparent;
+  border: 1px solid #c9cdd4;
+  border-radius: 50%;
+  height: 8px;
+  width: 8px;
+}
+
+.headerActions {
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.downIcon {
+  font-size: 10px;
+  margin-left: 2px;
+}
+
+/* ==================== 消息区 ==================== */
+.msgWrap {
+  background: #fff;
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px;
+}
+
+.dayDivider {
+  color: #c9cdd4;
+  font-size: 12px;
+  margin: 8px 0 16px;
+  text-align: center;
+}
+
+.msgRow {
+  align-items: flex-start;
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+
+  &.self {
+    justify-content: flex-end;
+  }
+
+  &.other {
+    justify-content: flex-start;
+  }
+}
+
+.msgAvatar {
+  flex-shrink: 0;
+}
+
+.avatarPlaceholder {
+  flex-shrink: 0;
+  width: 36px;
+}
+
+.msgMain {
+  display: flex;
+  flex-direction: column;
+  max-width: 62%;
+  position: relative;
+}
+
+.msgBubble {
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 22px;
+  padding: 4px 8px;
+  position: relative;
+  word-break: break-word;
+
+  &.bubbleSelf {
+    background: #165dff;
+    border-top-right-radius: 2px;
+    color: #fff;
+  }
+
+  &.bubbleOther {
+    background: #f2f3f5;
+    border-top-left-radius: 2px;
+    color: #1d2129;
+  }
+
+  &.bubbleFailed {
+    box-shadow: inset 0 0 0 1px #f53f3f;
+  }
+}
+
+.msgText {
+  white-space: pre-wrap;
+}
+
+.msgImage {
+  border-radius: 6px;
+  cursor: zoom-in;
+  display: block;
+  max-width: 260px;
+  width: 100%;
+}
+
+.msgMeta {
+  color: rgba(29, 33, 41, 0.5);
+  display: block;
+  font-size: 11px;
+  margin-top: 4px;
+}
+.selfTime {
+  text-align: right;
+}
+.otherTime {
+  text-align: left;
+}
+
+.failBox {
+  align-items: center;
+  bottom: 0;
+  color: #f53f3f;
+  display: flex;
+  font-size: 12px;
+  gap: 4px;
+  position: absolute;
+  right: -24px;
+}
+
+.failIcon {
+  font-size: 14px;
+}
+
+.retryText {
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.msgActions {
+  min-width: 120px;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  padding: 2px;
+  pointer-events: none;
+  position: absolute;
+  top: -16px;
+  transition: opacity 0.15s;
+  z-index: 2;
+
+  &.actionsSelf {
+    right: 0;
+  }
+
+  &.actionsOther {
+    left: 0;
+  }
+}
+
+.msgMain:hover .msgActions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.actionBtn {
+  align-items: center;
+  border-radius: 4px;
+  color: #4e5969;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 12px;
+  gap: 4px;
+  padding: 4px 8px;
+
+  &:hover {
+    background: #f2f3f5;
+    color: #165dff;
+  }
+}
+
+.typingBubble {
+  align-items: center;
+  background: #f2f3f5;
+  border-radius: 10px;
+  border-top-left-radius: 2px;
+  display: flex;
+  gap: 4px;
+  padding: 14px;
+}
+
+.typingDot {
+  animation: typingBlink 1.2s infinite;
+  background: #c9cdd4;
+  border-radius: 50%;
+  height: 6px;
+  width: 6px;
+
+  &:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+
+  &:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+}
+
+@keyframes typingBlink {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+.emptyChat {
+  align-items: center;
+  color: #86909c;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  gap: 12px;
+  height: 100%;
+  justify-content: center;
+}
+
+.emptyChatIcon {
+  align-items: center;
+  background: #f2f3f5;
+  border-radius: 50%;
+  color: #c9cdd4;
+  display: flex;
+  font-size: 22px;
+  height: 52px;
+  justify-content: center;
+  width: 52px;
+}
+
+.noChat {
+  align-items: center;
+  display: flex;
+  flex: 1;
+  justify-content: center;
+}
+
+/* ==================== 底部输入区 ==================== */
+.inputWrap {
+  background: #fff;
+  border-top: 1px solid #f2f3f5;
+  flex-shrink: 0;
+  padding: 12px 20px 16px;
+}
+
+.inputToolbar {
+  align-items: center;
+  display: flex;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.toolBtn {
+  align-items: center;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: #4e5969;
+  cursor: pointer;
+  display: flex;
+  font-size: 16px;
+  height: 30px;
+  justify-content: center;
+  width: 30px;
+
+  &:hover {
+    background: #f2f3f5;
+    color: #165dff;
+  }
+}
+
+.shortcutTip {
+  color: #c9cdd4;
+  font-size: 12px;
+  margin-left: auto;
+}
+
+.inputRow {
+  align-items: flex-end;
+  display: flex;
+  gap: 10px;
+}
+
+.inputTextarea {
+  border-radius: 8px;
+  flex: 1;
+  resize: none;
+}
+
+.sendBtn {
+  border-radius: 8px;
+  flex-shrink: 0;
+  height: 36px;
+}
+
+.emojiGrid {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(5, 1fr);
+  width: 200px;
+}
+
+.emojiItem {
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 18px;
+  padding: 4px;
+  text-align: center;
+
+  &:hover {
+    background: #f2f3f5;
+  }
+}
+
+/* ==================== 弹窗内容 ==================== */
+.userList {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.userOption {
+  align-items: center;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  gap: 10px;
+  padding: 8px;
+
+  &:hover {
+    background: #f5f7fa;
+  }
+}
+
+.userOptionInfo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.userOptionName {
+  color: #1d2129;
+  font-size: 14px;
+}
+
+.userOptionStatus {
+  color: #86909c;
+  font-size: 12px;
+}
+
+.previewImage {
+  border-radius: 6px;
+  display: block;
+  width: 100%;
+}
+
+/* ==================== 响应式 ==================== */
+// 窄屏隐藏接口标注面板，保持双栏（约 1100px 以下空间不足）
+@media (max-width: 1100px) {
+  .apiPanel {
+    display: none;
+  }
+}
+
+// 768px 以下切单栏：列表页 / 聊天页分开
+@media (max-width: 768px) {
+  .wrapper {
+    flex-direction: column;
+    gap: 0;
+    height: calc(100vh - 56px);
+    padding: 0;
+  }
+
+  .convSider {
+    border-radius: 0;
+    box-shadow: none;
+    height: 100%;
+    width: 100%;
+  }
+
+  .chatContent {
+    border-radius: 0;
+    box-shadow: none;
+    height: 100%;
+  }
+
+  .wrapper:not(.chatOpen) .chatContent {
+    display: none;
+  }
+
+  .wrapper.chatOpen .convSider {
+    display: none;
+  }
+
+  .backBtn {
+    display: flex;
+  }
+
+  .msgMain {
+    max-width: 74%;
+  }
+}

@@ -11,6 +11,7 @@ from app.models.forum import Forum  # noqa: F401
 from app.models.forum_category import ForumCategory  # noqa: F401
 from app.models.forum_member import ForumMember  # noqa: F401
 from app.models.hot_topics_image import HotTopicsImage  # noqa: F401
+from app.models.message import Conversation, Message  # noqa: F401
 
 
-__all__ = ["User", "UserFollow", "Topic", "Forum", "ForumCategory", "ForumMember", "HotTopicsImage"]
+__all__ = ["User", "UserFollow", "Topic", "Forum", "ForumCategory", "ForumMember", "HotTopicsImage", "Conversation", "Message"]

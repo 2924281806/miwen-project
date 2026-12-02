@@ -261,6 +261,12 @@ export default function UserProfile() {
       );
     }
   };
+
+  // 切换私信状态
+  const toggleMessage = () => {
+    routePush(`/chat?uid=${uid}`);
+  };
+
   return (
     <div className={styles.profilePage}>
       <div className={styles.topCard}>
@@ -299,12 +305,17 @@ export default function UserProfile() {
               修改资料
             </Button>
           ) : (
-            <Button
-              className={`${styles.followBtn} ${following ? styles.followed : ""}`}
-              onClick={toggleFollow}
-            >
-              {following ? "已关注" : "+关注"}
-            </Button>
+            <span className={styles.followBtn}>
+              <Button
+                className={`${styles.followBtn} ${following ? styles.followed : ""}`}
+                onClick={toggleFollow}
+              >
+                {following ? "已关注" : "+关注"}
+              </Button>
+              <Button className={styles.messageBtn} onClick={toggleMessage}>
+                去私信
+              </Button>
+            </span>
           )}
         </div>
 

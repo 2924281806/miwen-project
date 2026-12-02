@@ -12,6 +12,7 @@ from app.api.topics import topic_router
 from app.api.upload import upload_router
 from app.api.common import common_router
 from app.api.hot_topics_image import hot_topics_image_router
+from app.api.message import message_router, msg_upload_router
 
 api_router = APIRouter()
 api_router.include_router(auth_router)
@@ -22,3 +23,5 @@ api_router.include_router(forum_category_router)
 api_router.include_router(upload_router)
 api_router.include_router(common_router)
 api_router.include_router(hot_topics_image_router)
+api_router.include_router(message_router)
+api_router.include_router(msg_upload_router)
