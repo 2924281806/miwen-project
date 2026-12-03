@@ -224,14 +224,25 @@ export default function Comment({ topicId, refreshKey }: CommentProps) {
         icon={<UserOutlined />}
         size={28}
         src={reply.author?.avatar || undefined}
+        onClick={() => routePush(`/user/${reply.author?.uid}`)}
       />
       <div className={styles.body}>
         <div className={styles.meta}>
           <span className={styles.name}>
-            {displayName(reply.author)}
+            <span onClick={() => routePush(`/user/${reply.author?.uid}`)}>
+              {displayName(reply.author)}
+            </span>
             {reply.to_comment && (
               <span className={styles.replyTo}>
-                to {displayName(reply.to_comment.author)}：
+                to{" "}
+                <span
+                  onClick={() =>
+                    routePush(`/user/${reply.to_comment?.author?.uid}`)
+                  }
+                >
+                  {displayName(reply.to_comment.author)}
+                </span>
+                ：
               </span>
             )}
           </span>
@@ -286,10 +297,16 @@ export default function Comment({ topicId, refreshKey }: CommentProps) {
         icon={<UserOutlined />}
         size={36}
         src={item.author?.avatar || undefined}
+        onClick={() => routePush(`/user/${item.author?.uid}`)}
       />
       <div className={styles.body}>
         <div className={styles.meta}>
-          <span className={styles.name}>{displayName(item.author)}</span>
+          <span
+            className={styles.name}
+            onClick={() => routePush(`/user/${item.author?.uid}`)}
+          >
+            {displayName(item.author)}
+          </span>
           <span className={styles.time}>{timeAgo(item.created_at)}</span>
         </div>
         <div className={styles.content}>

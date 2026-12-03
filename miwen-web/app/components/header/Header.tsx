@@ -194,9 +194,11 @@ const App = () => {
                       ) : (
                         <Avatar size={34} icon={<UserOutlined />} />
                       )}
+                      <div className={styles["user-name"]}>
+                        {userInfo.nickname}
+                      </div>
                     </div>
                   </Popover>
-                  <div className={styles["user-name"]}>{userInfo.nickname}</div>
                 </div>
               ) : (
                 <Link href="/login" className={styles["btn-secondary"]}>

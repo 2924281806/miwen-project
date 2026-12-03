@@ -101,16 +101,6 @@
   margin: 4px 0 0;
 }
 
-.linkText {
-  color: #165dff;
-  cursor: pointer;
-  margin: 0 2px;
-
-  &:hover {
-    text-decoration: underline;
-  }
-}
-
 .convItem {
   align-items: center;
   border-radius: 8px;
@@ -337,15 +327,30 @@
   &.bubbleSelf {
     color: #fff;
     background: #165dff;
+    .msgImage {
+      margin-left: auto;
+    }
+    .msgText {
+      border-radius: 10px 0px 10px 10px;
+    }
   }
   &.msgImages {
     background: #fff;
   }
 
   &.bubbleOther {
-    background: #f2f3f5;
     border-top-left-radius: 2px;
     color: #1d2129;
+    .msgImage {
+      margin-right: auto;
+      margin-left: initial;
+    }
+    .msgText {
+      background: #f2f3f5;
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 0px 10px 10px;
+    }
   }
 
   &.bubbleFailed {
@@ -363,7 +368,6 @@
   display: block;
   max-width: 260px;
   width: 100%;
-  margin-left: auto;
   margin-bottom: 4px;
 }
 
@@ -424,7 +428,6 @@
 }
 
 .msgActions {
-  min-width: 120px;
   background: #fff;
   border-radius: 6px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
@@ -440,10 +443,12 @@
 
   &.actionsSelf {
     right: 0;
+    width: 140px;
   }
 
   &.actionsOther {
     left: 0;
+    width: 80px;
   }
 }
 

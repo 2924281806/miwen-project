@@ -109,6 +109,14 @@ def _get_my_conversation(db: Session, conversation_id: int, current_user: User) 
         raise ForbiddenException("无权访问该会话")
     return conversation
 
+def _get_my_message(db: Session, message_id: int, current_user: User) -> Message:
+    """取出消息并校验当前用户发送了该消息。"""
+    message = crud_message.get_message_by_id(db, message_id)
+    if message is None:
+        raise NotFoundException("消息不存在")
+    if message.sender_uid != current_user.uid:
+        raise ForbiddenException("无权访问该消息")
+    return message
 
 @message_router.get(
     "/conversations",
@@ -340,3 +348,37 @@ def upload_message_image(
     url = f"{str(request.base_url).rstrip('/')}{settings.UPLOAD_URL_PREFIX}/{sub_dir}/{filename}"
     logger.info("私信图片上传成功 | uid=%s size=%s url=%s", current_user.uid, len(content), url)
     return ApiResponse.ok(url, msg="上传成功")
+
+@message_router.post(
+    "/deleteMsg/{message_id}",
+    response_model=ApiResponse[None],
+    summary="删除消息",
+    description="删除指定会话中的消息。",
+)
+def delete_message(
+    message_id: int = PathParam(..., ge=1, description="消息ID"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> ApiResponse[None]:
+    """删除指定消息。"""
+    message = _get_my_message(db, message_id, current_user)
+    crud_message.delete_message(db, message)
+    logger.info("删除私信消息 | uid=%s message_id=%s", current_user.uid, message)
+    return ApiResponse.ok(None, msg="删除成功")
+
+@message_router.post(
+    "/deleteConversation/{conversation_id}",
+    response_model=ApiResponse[None],
+    summary="删除会话",
+    description="删除指定会话。",
+)
+def delete_conversation(
+    conversation_id: int = PathParam(..., ge=1, description="会话ID"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> ApiResponse[None]:
+    """删除指定会话。"""
+    conversation = _get_my_conversation(db, conversation_id, current_user)
+    crud_message.delete_conversation(db, conversation)
+    logger.info("删除私信会话 | uid=%s conversation_id=%s", current_user.uid, conversation)
+    return ApiResponse.ok(None, msg="删除成功")

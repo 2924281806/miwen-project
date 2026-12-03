@@ -2,6 +2,8 @@
 import { getAllUserList } from "@/app/lib/api";
 import {
   createConversation,
+  deleteConversation,
+  deleteMessage,
   getConversations,
   getMessageHistory,
   readConversation,
@@ -17,10 +19,10 @@ import {
   CloseCircleFilled,
   CloseOutlined,
   CopyOutlined,
+  DeleteOutlined,
   MessageOutlined,
   PictureOutlined,
   PlusOutlined,
-  ReloadOutlined,
   SearchOutlined,
   SendOutlined,
   SmileOutlined,
@@ -33,11 +35,12 @@ import {
   Empty,
   Image,
   Input,
+  message,
   Modal,
+  Popconfirm,
   Popover,
   Spin,
   Upload,
-  message,
 } from "antd";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -369,14 +372,14 @@ export default function MessagePage() {
     }
   };
 
-  const handleReplyQuote = (msg: MessageItem) => {
-    if (!activeConv) return;
-    const hasImage = (msg.images?.length ?? 0) > 0 || Boolean(msg.image);
-    const quote = msg.content || (hasImage ? "[图片]" : "");
-    const prefix = msg.isSelf
-      ? ""
-      : `@${activeConv.targetUser.nickname || "对方"} `;
-    setInputText(`${prefix}> ${quote}\n`);
+  const handleDelete = async (msg: MessageItem) => {
+    try {
+      deleteMessage(msg.id).catch(() => undefined);
+      setMessages((prev) => prev.filter((item) => item.id !== msg.id));
+      message.success("已删除");
+    } catch (err) {
+      message.error(errorTip(err, "删除失败"));
+    }
   };
 
   /** 新建会话：调用接口拿会话 id 后直接进入聊天 */
@@ -416,8 +419,9 @@ export default function MessagePage() {
     }
   };
 
-  const deleteConversation = async (convId: number) => {
+  const deleteConvers = async (convId: number) => {
     try {
+      deleteConversation(convId).catch(() => undefined);
       // 后端暂未提供删除会话接口，这里仅从本端列表移除
       const rest = conversations.filter((item) => item.id !== convId);
       setConversations(rest);
@@ -480,7 +484,7 @@ export default function MessagePage() {
               >
                 {images.length > 0 && (
                   <div
-                    className={`${styles.msgImages} ${images.length ? styles.msgImagesSingle : ""}`}
+                    className={`${styles.msgImages} ${styles.msgImagesSingle}`}
                   >
                     {images.map((url) => (
                       <img
@@ -522,15 +526,23 @@ export default function MessagePage() {
                   onClick={() => handleCopy(msg)}
                 >
                   <CopyOutlined />
-                  复制
+                  复制文字
                 </span>
-                <span
-                  className={styles.actionBtn}
-                  onClick={() => handleReplyQuote(msg)}
-                >
-                  <ReloadOutlined />
-                  回复
-                </span>
+                {msg.isSelf && (
+                  <Popconfirm
+                    title="删除消息"
+                    description="确定要删除当前消息吗?"
+                    onConfirm={() => handleDelete(msg)}
+                    onCancel={() => {}}
+                    okText="确定"
+                    cancelText="取消"
+                  >
+                    <span className={styles.actionBtn}>
+                      <DeleteOutlined />
+                      删除
+                    </span>
+                  </Popconfirm>
+                )}
               </div>
             </div>
             {msg.isSelf &&
@@ -654,18 +666,6 @@ export default function MessagePage() {
                   image={Empty.PRESENTED_IMAGE_SIMPLE}
                   description={token ? "暂无私信" : "登录后查看私信"}
                 />
-                {token && (
-                  <p className={styles.emptyHint}>
-                    去
-                    <span
-                      className={styles.linkText}
-                      onClick={() => routePush("/search")}
-                    >
-                      用户主页
-                    </span>
-                    发起对话吧
-                  </p>
-                )}
               </div>
             ) : (
               conversations.map((item) => (
@@ -758,12 +758,16 @@ export default function MessagePage() {
                   >
                     访问主页
                   </Button>
-                  <Button
-                    size="small"
-                    onClick={() => deleteConversation(activeConv.id)}
+                  <Popconfirm
+                    title="删除当前会话"
+                    description="确定要删除当前会话吗?"
+                    onConfirm={() => deleteConvers(activeConv.id)}
+                    onCancel={() => {}}
+                    okText="确定"
+                    cancelText="取消"
                   >
-                    删除会话
-                  </Button>
+                    <Button size="small">删除会话</Button>
+                  </Popconfirm>
                 </div>
               </header>
 

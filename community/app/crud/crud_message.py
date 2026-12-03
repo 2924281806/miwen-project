@@ -23,6 +23,10 @@ def get_conversation_by_id(db: Session, conversation_id: int) -> Optional[Conver
     stmt = select(Conversation).where(Conversation.id == conversation_id)
     return db.execute(stmt).scalar_one_or_none()
 
+def get_message_by_id(db: Session, message_id: int) -> Optional[Message]:
+    """按消息ID查询消息。"""
+    stmt = select(Message).where(Message.id == message_id)
+    return db.execute(stmt).scalar_one_or_none()
 
 def get_conversation_between(db: Session, uid1: str, uid2: str) -> Optional[Conversation]:
     """查询两个用户之间已有的会话（无则返回 None）。"""
@@ -48,6 +52,7 @@ def list_conversations(db: Session, uid: str) -> List[Conversation]:
     stmt = (
         select(Conversation)
         .where(or_(Conversation.user_a_uid == uid, Conversation.user_b_uid == uid))
+        .where(Conversation.deleted_at.is_(None))
         .order_by(Conversation.updated_at.desc(), Conversation.id.desc())
     )
     return list(db.execute(stmt).scalars().all())
@@ -57,7 +62,7 @@ def get_last_message(db: Session, conversation_id: int) -> Optional[Message]:
     """查询会话最后一条消息。"""
     stmt = (
         select(Message)
-        .where(Message.conversation_id == conversation_id)
+        .where(Message.conversation_id == conversation_id, Message.deleted_at.is_(None))
         .order_by(Message.created_at.desc(), Message.id.desc())
         .limit(1)
     )
@@ -81,6 +86,7 @@ def list_messages(
     stmt = (
         select(Message)
         .where(Message.conversation_id == conversation_id)
+        .where(Message.deleted_at.is_(None))
         .order_by(Message.created_at.desc(), Message.id.desc())
         .offset(offset)
         .limit(limit)
@@ -132,3 +138,17 @@ def mark_conversation_read(db: Session, conversation_id: int, uid: str) -> int:
     result = db.execute(stmt)
     db.commit()
     return result.rowcount or 0
+
+def delete_message(db: Session, message: Message) -> Message:
+    """删除指定消息，返回消息对象。"""
+    message.deleted_at = datetime.now()
+    db.commit()
+    db.refresh(message)
+    return message
+
+def delete_conversation(db: Session, conversation: Conversation) -> Conversation:
+    """删除指定会话，返回受影响行数。"""
+    conversation.deleted_at = datetime.now()
+    db.commit()
+    db.refresh(conversation)
+    return conversation

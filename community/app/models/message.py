@@ -58,6 +58,9 @@ class Conversation(Base):
         onupdate=func.now(),
         comment="最后活跃时间（新消息时更新）",
     )
+    deleted_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime, nullable=True, comment="删除时间（软删除）"
+    )
 
     def __repr__(self) -> str:  # pragma: no cover
         return f"<Conversation id={self.id} a={self.user_a_uid!r} b={self.user_b_uid!r}>"
@@ -116,6 +119,9 @@ class Message(Base):
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime, nullable=False, server_default=func.now(), comment="发送时间"
+    )
+    deleted_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime, nullable=True, comment="删除时间（软删除）"
     )
 
     def __repr__(self) -> str:  # pragma: no cover

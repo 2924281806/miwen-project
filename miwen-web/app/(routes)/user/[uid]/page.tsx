@@ -300,23 +300,23 @@ export default function UserProfile() {
               </span>
             </div>
           </div>
-          {userInfo?.uid === currentUserInfo?.uid ? (
-            <Button className={styles.followBtn} onClick={updateUserInfo}>
-              修改资料
-            </Button>
-          ) : (
-            <span className={styles.followBtn}>
+          <div className={styles.followBtn}>
+            {userInfo?.uid === currentUserInfo?.uid ? (
+              <Button className={styles.follow} onClick={updateUserInfo}>
+                修改资料
+              </Button>
+            ) : (
               <Button
-                className={`${styles.followBtn} ${following ? styles.followed : ""}`}
+                className={`${styles.follow} ${following ? styles.followed : ""}`}
                 onClick={toggleFollow}
               >
                 {following ? "已关注" : "+关注"}
               </Button>
-              <Button className={styles.messageBtn} onClick={toggleMessage}>
-                去私信
-              </Button>
-            </span>
-          )}
+            )}
+            <Button className={styles.messageBtn} onClick={toggleMessage}>
+              去私信
+            </Button>
+          </div>
         </div>
 
         {/* tab 导航 */}

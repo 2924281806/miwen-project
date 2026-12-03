@@ -227,7 +227,10 @@ export default function TopicDetail() {
               </div>
             </div>
 
-            <div className={styles["author-bar"]}>
+            <div
+              className={styles["author-bar"]}
+              onClick={() => routePush(`/user/${author?.uid}`)}
+            >
               <Avatar
                 size={32}
                 src={author?.avatar || undefined}
@@ -302,12 +305,19 @@ export default function TopicDetail() {
         <div className={styles["side"]}>
           <div className={styles["author-card"]}>
             <Avatar
+              className={styles["author-user-name"]}
               size={64}
               src={author?.avatar || undefined}
               icon={<UserOutlined />}
+              onClick={() => routePush(`/user/${author?.uid}`)}
             />
             <div className={styles["author-name"]}>
-              {author?.nickname || author?.username || "未知用户"}
+              <span
+                className={styles["author-user-name"]}
+                onClick={() => routePush(`/user/${author?.uid}`)}
+              >
+                {author?.nickname || author?.username || "未知用户"}
+              </span>
               <span className={styles["op-badge"]}>楼主</span>
             </div>
             <div className={styles["author-stats"]}>

@@ -69,3 +69,19 @@ export const uploadMsgImage = async (file: File) => {
   );
   return res.data;
 };
+
+// 删除指定消息
+export const deleteMessage = async (messageId: number) => {
+  const res = await request.post<ApiResult<null>>(
+    `/api/message/deleteMsg/${messageId}`,
+  );
+  return res.data;
+};
+
+// 删除指定会话
+export const deleteConversation = async (conversationId: number) => {
+  const res = await request.post<ApiResult<null>>(
+    `/api/message/deleteConversation/${conversationId}`,
+  );
+  return res.data;
+};
