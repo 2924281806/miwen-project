@@ -80,12 +80,21 @@ def _target_user_out(user: User) -> TargetUserOut:
 
 
 def _message_out(message: Message, current_uid: str) -> MessageOut:
-    """把 Message 转为接口返回结构。"""
+    """把 Message 转为接口返回结构（兼容旧数据：图片消息曾把 url 存在 content 里）。"""
+    content = message.content or ""
+    images = [url for url in (message.images or []) if url]
+    if not images and message.image_url:
+        images = [message.image_url]
+    msg_type = message.msg_type if message.msg_type in ("text", "image", "mixed") else "text"
+    if not images and msg_type == "image" and content:
+        images, content = [content], ""
     return MessageOut(
         id=message.id,
         isSelf=message.sender_uid == current_uid,
-        content=message.content,
-        type="image" if message.msg_type == "image" else "text",
+        content=content,
+        image=images[0] if images else None,
+        images=images,
+        type=msg_type,
         time=_format_time(message.created_at),
         failed=False,
     )
@@ -132,7 +141,11 @@ def get_conversations(
         last_message = crud_message.get_last_message(db, conversation.id)
         last_msg = ""
         if last_message is not None:
-            last_msg = "[图片]" if last_message.msg_type == "image" else last_message.content
+            if last_message.content:
+                # 图文消息优先展示文字
+                last_msg = last_message.content
+            elif last_message.images or last_message.image_url or last_message.msg_type == "image":
+                last_msg = "[图片]"
 
         unread_count = crud_message.count_unread(db, conversation.id, current_user.uid)
 
@@ -180,34 +193,55 @@ def get_history(
     "/send",
     response_model=ApiResponse[MessageOut],
     summary="发送消息",
-    description="向当前用户参与的会话发送文本或图片消息，图片内容传上传接口返回的 url。",
+    description="发送文本、图片或图文消息：content 与 image/images 至少传一个；"
+                "images 支持一次发送多张图片（最多 9 张），与 content 同时传即为图文消息（type=mixed）。",
 )
 def send_message(
     payload: SendMessageIn,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> ApiResponse[MessageOut]:
-    """发送一条消息。"""
+    """发送一条消息（文本 / 多图 / 图文）。"""
     _get_my_conversation(db, payload.conversationId, current_user)
 
-    content = payload.content.strip()
-    if not content:
+    content = (payload.content or "").strip()
+    # 合并 images 与兼容参数 image，去重并过滤空值
+    images: List[str] = []
+    for url in [*(payload.images or []), payload.image]:
+        clean = (url or "").strip()
+        if clean and clean not in images:
+            images.append(clean)
+
+    if not content and not images:
         raise BadRequestException("消息内容不能为空")
-    if payload.type == "text" and len(content) > 5000:
+    if len(content) > 5000:
         raise BadRequestException("文本消息不能超过 5000 字")
+    if len(images) > 9:
+        raise BadRequestException("一次最多发送 9 张图片")
+
+    # 由是否携带文本 / 图片自动判定消息类型
+    if content and images:
+        msg_type = "mixed"
+    elif images:
+        msg_type = "image"
+    else:
+        msg_type = "text"
 
     message = crud_message.create_message(
         db,
         conversation_id=payload.conversationId,
         sender_uid=current_user.uid,
         content=content,
-        msg_type=payload.type,
+        image_url=images[0] if images else None,
+        images=images or None,
+        msg_type=msg_type,
     )
     logger.info(
-        "发送私信 | uid=%s conversation_id=%s type=%s message_id=%s",
+        "发送私信 | uid=%s conversation_id=%s type=%s images=%s message_id=%s",
         current_user.uid,
         payload.conversationId,
-        payload.type,
+        msg_type,
+        len(images),
         message.id,
     )
     return ApiResponse.ok(_message_out(message, current_user.uid), msg="发送成功")

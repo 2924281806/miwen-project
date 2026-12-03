@@ -97,12 +97,16 @@ def create_message(
     sender_uid: str,
     content: str,
     msg_type: str = "text",
+    image_url: Optional[str] = None,
+    images: Optional[List[str]] = None,
 ) -> Message:
-    """新增消息并刷新会话活跃时间。"""
+    """新增消息并刷新会话活跃时间（content 与 images 可同时存在，支持多图）。"""
     message = Message(
         conversation_id=conversation_id,
         sender_uid=sender_uid,
         content=content,
+        image_url=image_url,
+        images=images,
         msg_type=msg_type,
     )
     db.add(message)

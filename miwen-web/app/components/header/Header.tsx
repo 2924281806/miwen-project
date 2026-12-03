@@ -196,6 +196,7 @@ const App = () => {
                       )}
                     </div>
                   </Popover>
+                  <div className={styles["user-name"]}>{userInfo.nickname}</div>
                 </div>
               ) : (
                 <Link href="/login" className={styles["btn-secondary"]}>

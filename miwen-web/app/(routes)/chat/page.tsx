@@ -15,6 +15,7 @@ import { useRouterPush } from "@/app/utils/routes";
 import {
   ArrowLeftOutlined,
   CloseCircleFilled,
+  CloseOutlined,
   CopyOutlined,
   MessageOutlined,
   PictureOutlined,
@@ -30,6 +31,7 @@ import {
   Badge,
   Button,
   Empty,
+  Image,
   Input,
   Modal,
   Popover,
@@ -91,6 +93,8 @@ export default function MessagePage() {
   const [userList, setUserList] = useState<UserInfo[]>([]);
   const [userLoading, setUserLoading] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  // 待发送的图片列表（上传后暂存，和输入框文字一起发送，最多 9 张）
+  const [pendingImages, setPendingImages] = useState<string[]>([]);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   // 记录已应用过的 URL uid，保证自动选中只执行一次，不影响后续手动切会话
@@ -229,16 +233,16 @@ export default function MessagePage() {
     });
   }, [userList, userKeyword, selfInfo?.uid]);
 
-  /** 统一发送：成功返回 true，业务/网络失败返回 false */
-  const postMessage = async (content: string, type: "text" | "image") => {
+  /** 统一发送：文本与多张图片可同时携带，成功返回 true，失败返回 false */
+  const postMessage = async (content: string, images: string[] = []) => {
     if (!activeConvId) return false;
     const convId = activeConvId;
     setSendLoading(true);
     try {
       const res = await sendMessage({
         conversationId: convId,
-        content,
-        type,
+        content: content || undefined,
+        images: images.length > 0 ? images : undefined,
       });
       if (res?.code === 200 && res.data) {
         const saved: MessageItem = {
@@ -251,7 +255,7 @@ export default function MessagePage() {
             item.id === convId
               ? {
                   ...item,
-                  lastMsg: type === "image" ? "[图片]" : content,
+                  lastMsg: content || "[图片]",
                   lastTime: saved.time,
                 }
               : item,
@@ -270,20 +274,24 @@ export default function MessagePage() {
 
   const handleSendText = async () => {
     const val = inputText.trim();
-    if (!val || !activeConvId || sendLoading) return;
-    const ok = await postMessage(val, "text");
+    const images = pendingImages;
+    if ((!val && images.length === 0) || !activeConvId || sendLoading) return;
+    const ok = await postMessage(val, images);
     if (ok) {
       setInputText("");
+      setPendingImages([]);
       return;
     }
-    // 发送失败：本地插入失败气泡，支持重试
+    // 发送失败：本地插入失败气泡（保留图片与文字），支持重试
     setMessages((prev) => [
       ...prev,
       {
         id: -Date.now(),
         isSelf: true,
         content: val,
-        type: "text",
+        images,
+        image: images[0] || null,
+        type: images.length > 0 ? (val ? "mixed" : "image") : "text",
         time: nowTime(),
         failed: true,
         day: "今天",
@@ -291,14 +299,15 @@ export default function MessagePage() {
     ]);
   };
 
-  /** 失败消息重试 */
+  /** 失败消息重试（图文 / 多图一并重发） */
   const handleRetry = async (msg: MessageItem) => {
     if (!activeConvId) return;
+    const images = msg.images ?? (msg.image ? [msg.image] : []);
     try {
       const res = await sendMessage({
         conversationId: activeConvId,
-        content: msg.content,
-        type: msg.type,
+        content: msg.content || undefined,
+        images: images.length > 0 ? images : undefined,
       });
       if (res?.code === 200 && res.data) {
         const saved: MessageItem = { ...res.data, day: dayOf(res.data.time) };
@@ -314,7 +323,7 @@ export default function MessagePage() {
     }
   };
 
-  /** 图片：先上传拿 url，再作为 image 消息发送 */
+  /** 图片：先上传拿 url 暂存（可多张），点发送时与文字一起提交 */
   const handleImageUpload = (file: File) => {
     if (!IMAGE_EXTS.includes(file.type)) {
       message.error("仅支持 JPG / PNG / WebP 格式");
@@ -325,6 +334,10 @@ export default function MessagePage() {
       return Upload.LIST_IGNORE;
     }
     if (!activeConvId) return Upload.LIST_IGNORE;
+    if (pendingImages.length >= 9) {
+      message.warning("一次最多发送 9 张图片");
+      return Upload.LIST_IGNORE;
+    }
     void (async () => {
       setSendLoading(true);
       try {
@@ -333,8 +346,12 @@ export default function MessagePage() {
           message.warning(up?.msg || "图片上传失败");
           return;
         }
-        const ok = await postMessage(up.data, "image");
-        if (!ok) message.error("图片消息发送失败");
+        setPendingImages((prev) =>
+          prev.length >= 9 || prev.includes(up.data!)
+            ? prev
+            : [...prev, up.data!],
+        );
+        message.success("图片已添加，可继续选择或输入文字后一起发送");
       } catch (err) {
         message.error(errorTip(err, "图片上传失败"));
       } finally {
@@ -354,7 +371,8 @@ export default function MessagePage() {
 
   const handleReplyQuote = (msg: MessageItem) => {
     if (!activeConv) return;
-    const quote = msg.type === "image" ? "[图片]" : msg.content;
+    const hasImage = (msg.images?.length ?? 0) > 0 || Boolean(msg.image);
+    const quote = msg.content || (hasImage ? "[图片]" : "");
     const prefix = msg.isSelf
       ? ""
       : `@${activeConv.targetUser.nickname || "对方"} `;
@@ -430,6 +448,7 @@ export default function MessagePage() {
     return messages.map((msg, index) => {
       const showAvatar = isFirstOfGroup(messages, index);
       const showDay = msg.day !== lastDay;
+      const images = msg.images ?? (msg.image ? [msg.image] : []);
       lastDay = msg.day;
       return (
         <div key={msg.id}>
@@ -457,17 +476,31 @@ export default function MessagePage() {
                 {msg.time}
               </span>
               <div
-                className={`${styles.msgBubble} ${msg.isSelf ? styles.bubbleSelf : styles.bubbleOther} ${msg.failed ? styles.bubbleFailed : ""}`}
+                className={`${styles.msgBubble} ${msg.isSelf ? styles.bubbleSelf : styles.bubbleOther} ${msg.failed ? styles.bubbleFailed : ""} ${images.length ? styles.msgImages : ""}`}
               >
-                {msg.type === "image" ? (
-                  <img
-                    className={styles.msgImage}
-                    src={msg.content}
-                    alt="聊天图片"
-                    onClick={() => setPreviewUrl(msg.content)}
-                  />
-                ) : (
-                  <span className={styles.msgText}>{msg.content}</span>
+                {images.length > 0 && (
+                  <div
+                    className={`${styles.msgImages} ${images.length ? styles.msgImagesSingle : ""}`}
+                  >
+                    {images.map((url) => (
+                      <img
+                        key={url}
+                        className={
+                          images.length ? styles.msgImage : styles.msgThumb
+                        }
+                        src={url}
+                        alt="聊天图片"
+                        onClick={() => setPreviewUrl(url)}
+                      />
+                    ))}
+                  </div>
+                )}
+                {msg.content && (
+                  <span
+                    className={`${styles.msgText} ${images.length > 0 ? styles.msgTextWithImage : ""}`}
+                  >
+                    {msg.content}
+                  </span>
                 )}
                 {msg.failed && (
                   <span className={styles.failBox}>
@@ -517,6 +550,46 @@ export default function MessagePage() {
     });
   };
 
+  // 图片组件，hover展示删除按钮
+  const PreviewImageWithDelete = ({
+    src,
+    onDelete,
+  }: {
+    src: string;
+    onDelete: () => void;
+  }) => {
+    const [hover, setHover] = useState(false);
+    return (
+      <div
+        className={styles.imageItem}
+        onMouseEnter={() => setHover(true)}
+        onMouseLeave={() => setHover(false)}
+      >
+        <Image
+          className={styles.msgSrc}
+          src={src}
+          width={40}
+          height={40}
+          preview
+        />
+        {hover && (
+          <Button
+            className={styles.imageClose}
+            danger
+            size="small"
+            icon={<CloseOutlined />}
+            onClick={(e) => {
+              e.stopPropagation(); // 阻止打开图片预览弹窗
+              onDelete();
+            }}
+          />
+        )}
+      </div>
+    );
+  };
+  const handleRemove = (idx: number) => {
+    setPendingImages((prev) => prev.filter((_, i) => i !== idx));
+  };
   return (
     <div className={styles.page}>
       <div
@@ -712,6 +785,20 @@ export default function MessagePage() {
               </div>
 
               <footer className={styles.inputWrap}>
+                {pendingImages.length > 0 && (
+                  <div className={styles.attachWrap}>
+                    {pendingImages.map((img, index) => (
+                      <PreviewImageWithDelete
+                        key={index}
+                        src={img}
+                        onDelete={() => handleRemove(index)}
+                      />
+                    ))}
+                    <span className={styles.attachTip}>
+                      图片将随文字一起发送
+                    </span>
+                  </div>
+                )}
                 <div className={styles.inputToolbar}>
                   <Popover
                     trigger="click"
@@ -747,7 +834,6 @@ export default function MessagePage() {
                     Enter 发送，Shift + Enter 换行
                   </span>
                 </div>
-
                 <div className={styles.inputRow}>
                   <Input.TextArea
                     className={styles.inputTextarea}
@@ -766,7 +852,10 @@ export default function MessagePage() {
                     }
                     onClick={handleSendText}
                     loading={sendLoading}
-                    disabled={!inputText.trim() || sendLoading}
+                    disabled={
+                      (!inputText.trim() && !pendingImages.length) ||
+                      sendLoading
+                    }
                   >
                     {sendLoading ? "发送中" : "发送"}
                   </Button>

@@ -8,8 +8,9 @@
 """
 
 from datetime import datetime
+from typing import Optional
 
-from sqlalchemy import DateTime, ForeignKey, Index, String, Text, func, text
+from sqlalchemy import JSON, DateTime, ForeignKey, Index, String, Text, func, text
 from sqlalchemy.dialects.mysql import BIGINT, TINYINT
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -92,13 +93,19 @@ class Message(Base):
         nullable=False,
         comment="发送者uid，关联 users.uid",
     )
-    content: Mapped[str] = mapped_column(Text, nullable=False, comment="消息内容：文本或图片地址")
+    content: Mapped[str] = mapped_column(Text, nullable=False, comment="文本内容（图片消息可为空字符串）")
+    image_url: Mapped[Optional[str]] = mapped_column(
+        String(500), nullable=True, comment="首张图片地址（兼容单图字段，多图时与 images 首元素一致）"
+    )
+    images: Mapped[Optional[list]] = mapped_column(
+        JSON, nullable=True, comment="图片地址列表，支持一条消息携带多张图片"
+    )
     msg_type: Mapped[str] = mapped_column(
         String(10),
         nullable=False,
         default="text",
         server_default=text("'text'"),
-        comment="消息类型：text 文本，image 图片",
+        comment="消息类型：text 文本，image 图片，mixed 图文",
     )
     is_read: Mapped[int] = mapped_column(
         TINYINT,
