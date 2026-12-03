@@ -184,6 +184,20 @@ def unfollow_user(db: Session, *, follower_uid: str, following_uid: str) -> bool
     db.commit()
     return True
 
+def get_followers_by_uid(db: Session, uid: str) -> List[UserFollow]:
+    """查询用户关注者列表（不分页）。"""
+    stmt = select(UserFollow).where(
+        UserFollow.following_uid == uid,
+    )
+    return list(db.execute(stmt).scalars().all())
+
+def get_following_by_uid(db: Session, uid: str) -> List[UserFollow]:
+    """查询用户关注的列表（不分页）。"""
+    stmt = select(UserFollow).where(
+        UserFollow.follower_uid == uid,
+    )
+    return list(db.execute(stmt).scalars().all())
+
 def count_keyword_users(db: Session, keyword: str) -> int:
     """统计关键字命中用户的总数（分页预留）。"""
     like = f"%{keyword}%"

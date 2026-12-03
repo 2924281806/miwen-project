@@ -301,6 +301,7 @@ def get_topic_list_detail(
 ) -> ApiResponse[TopicOut]:
     """获取帖子详情。"""
     topic = crud_topic.get_topic_by_topic_id(db, topic_id)
+    topic.reply_count = crud_comment.count_comments_by_topic(db, topic_id)
     if topic is None:
         raise NotFoundException("帖子不存在")
     if current_user is None or current_user.uid is None:
@@ -317,7 +318,7 @@ def get_topic_list_detail(
             avatar=author_user.avatar,
             level=author_user.level,
             posts=crud_topic.count_topics_by_uid(db, topic.uid),
-            fans=0,
+            fans=len(crud_user.get_followers_by_uid(db, author_user.uid)),
             is_follow = (
                 1 if crud_user.is_following(db, follower_uid=current_user.uid, following_uid=author_user.uid) else 0
             )

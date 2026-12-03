@@ -263,8 +263,12 @@ export default function UserProfile() {
   };
 
   // 切换私信状态
-  const toggleMessage = () => {
-    routePush(`/chat?uid=${uid}`);
+  const toggleMessage = (isSameUser: boolean) => {
+    if (isSameUser) {
+      routePush(`/chat`);
+      return;
+    }
+    routePush(`/chat?uid=${userInfo?.uid}`);
   };
 
   return (
@@ -313,7 +317,12 @@ export default function UserProfile() {
                 {following ? "已关注" : "+关注"}
               </Button>
             )}
-            <Button className={styles.messageBtn} onClick={toggleMessage}>
+            <Button
+              className={styles.messageBtn}
+              onClick={() =>
+                toggleMessage(userInfo?.uid === currentUserInfo?.uid)
+              }
+            >
               去私信
             </Button>
           </div>

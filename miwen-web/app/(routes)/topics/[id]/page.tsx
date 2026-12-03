@@ -20,7 +20,6 @@ import { useRouterPush } from "@/app/utils/routes";
 import { timeAgo } from "@/app/utils/time";
 import {
   CommentOutlined,
-  EyeOutlined,
   LikeFilled,
   LikeOutlined,
   MailOutlined,
@@ -219,10 +218,7 @@ export default function TopicDetail() {
               </span>
               <div className={styles["meta-counts"]}>
                 <span>
-                  <EyeOutlined /> {topicDetail?.views ?? 0}
-                </span>
-                <span>
-                  <CommentOutlined /> {topicDetail?.comments ?? 0}
+                  <CommentOutlined /> {topicDetail?.reply_count ?? 0}
                 </span>
               </div>
             </div>

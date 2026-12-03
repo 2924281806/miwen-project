@@ -1,5 +1,5 @@
 "use client";
-import { getAllUserList } from "@/app/lib/api";
+import { getAllUserList, otherUserInfo } from "@/app/lib/api";
 import {
   createConversation,
   deleteConversation,
@@ -124,6 +124,8 @@ export default function MessagePage() {
         setConversations(lists);
         // URL uid 自动选中只在首次（每个 uid 一次）生效；ref 的写入放在 updater 外，
         // 避免 React 严格模式下 updater 被调用两次导致选中态被覆盖
+        console.log(targetUid);
+        console.log(appliedUidRef.current);
         const shouldApplyUid =
           Boolean(targetUid) && appliedUidRef.current !== targetUid;
         const matched = shouldApplyUid
@@ -135,6 +137,11 @@ export default function MessagePage() {
           : undefined;
         if (matched && targetUid) {
           appliedUidRef.current = targetUid;
+        } else {
+          const userRes = await otherUserInfo(String(targetUid));
+          if (userRes?.code === 200) {
+            handleStartChat(userRes.data);
+          }
         }
         setActiveConvId((prev) => {
           if (matched) return matched.id;
