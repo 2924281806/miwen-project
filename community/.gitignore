@@ -1,2 +1,6 @@
 # 上传文件（本地存储，不纳入版本管理）
 uploads/
+
+# 日志
+logs/*.log
+logs/*.log.*
