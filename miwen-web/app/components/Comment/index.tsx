@@ -224,6 +224,7 @@ export default function Comment({ topicId, refreshKey }: CommentProps) {
         icon={<UserOutlined />}
         size={28}
         src={reply.author?.avatar || undefined}
+        alt={reply.author?.nickname || ""}
         onClick={() => routePush(`/user/${reply.author?.uid}`)}
       />
       <div className={styles.body}>
@@ -297,6 +298,7 @@ export default function Comment({ topicId, refreshKey }: CommentProps) {
         icon={<UserOutlined />}
         size={36}
         src={item.author?.avatar || undefined}
+        alt={item.author?.nickname || ""}
         onClick={() => routePush(`/user/${item.author?.uid}`)}
       />
       <div className={styles.body}>
@@ -326,7 +328,8 @@ export default function Comment({ topicId, refreshKey }: CommentProps) {
               <span className={styles.likedUsers}>
                 <Avatar.Group>
                   {item.liked_users.slice(0, 3).map((user) => (
-                    <a
+                    <span
+                      className={styles.likedUser}
                       key={user.uid}
                       onClick={() => routePush(`/user/${user.uid}`)}
                     >
@@ -335,8 +338,9 @@ export default function Comment({ topicId, refreshKey }: CommentProps) {
                         icon={<UserOutlined />}
                         size={18}
                         src={user.avatar || undefined}
+                        alt={user.nickname || ""}
                       />
-                    </a>
+                    </span>
                   ))}
                 </Avatar.Group>
               </span>

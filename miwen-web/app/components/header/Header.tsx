@@ -190,9 +190,14 @@ const App = () => {
                           src={userInfo.avatar}
                           size="medium"
                           className={styles["rounded-full"]}
+                          alt={userInfo.nickname || ""}
                         />
                       ) : (
-                        <Avatar size={34} icon={<UserOutlined />} />
+                        <Avatar
+                          size={34}
+                          icon={<UserOutlined />}
+                          alt="avatar"
+                        />
                       )}
                       <div className={styles["user-name"]}>
                         {userInfo.nickname}

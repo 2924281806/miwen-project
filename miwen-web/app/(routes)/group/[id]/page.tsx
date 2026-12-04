@@ -166,6 +166,7 @@ export default function CircleDetail() {
                 className={styles["info-avatar"]}
                 src={forum?.icon || undefined}
                 icon={<SignalFilled />}
+                alt={forum?.name || ""}
               />
               <div className={styles["desc-text"]}>
                 <p className={styles["desc-content"]}>

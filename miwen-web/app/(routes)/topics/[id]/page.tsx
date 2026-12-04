@@ -231,6 +231,7 @@ export default function TopicDetail() {
                 size={32}
                 src={author?.avatar || undefined}
                 icon={<UserOutlined />}
+                alt={author?.nickname || ""}
               />
               <span className={styles["author-bar-name"]}>
                 {author?.nickname || author?.username || "未知用户"}
@@ -271,6 +272,7 @@ export default function TopicDetail() {
                       size={32}
                       src={currentUser?.avatar || undefined}
                       icon={<UserOutlined />}
+                      alt={currentUser?.nickname || ""}
                     />
                   </div>
                   <div className={styles["comment-editor"]}>
@@ -305,6 +307,7 @@ export default function TopicDetail() {
               size={64}
               src={author?.avatar || undefined}
               icon={<UserOutlined />}
+              alt={author?.nickname || ""}
               onClick={() => routePush(`/user/${author?.uid}`)}
             />
             <div className={styles["author-name"]}>

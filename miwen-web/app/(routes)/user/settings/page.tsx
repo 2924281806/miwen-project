@@ -178,7 +178,7 @@ const ProfilePage = () => {
             {avatarUrl ? (
               <img className={styles.avatarImg} src={avatarUrl} alt="avatar" />
             ) : (
-              <Avatar size={120} icon={<UserOutlined />} />
+              <Avatar size={120} icon={<UserOutlined />} alt="avatar" />
             )}
             <Upload
               showUploadList={false}

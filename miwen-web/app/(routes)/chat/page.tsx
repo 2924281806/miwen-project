@@ -483,6 +483,7 @@ export default function MessagePage() {
                   size={36}
                   icon={<UserOutlined />}
                   className={styles.msgAvatar}
+                  alt={activeConv?.targetUser.nickname || ""}
                 />
               ) : (
                 <span className={styles.avatarPlaceholder} />
@@ -566,6 +567,7 @@ export default function MessagePage() {
                   size={36}
                   icon={<UserOutlined />}
                   className={styles.msgAvatar}
+                  alt={selfInfo?.nickname || ""}
                 />
               ) : (
                 <span className={styles.avatarPlaceholder} />
@@ -698,6 +700,7 @@ export default function MessagePage() {
                         src={item.targetUser.avatar || undefined}
                         size={44}
                         icon={<UserOutlined />}
+                        alt={item.targetUser.nickname || ""}
                       />
                     </Badge>
                   </div>
@@ -746,6 +749,7 @@ export default function MessagePage() {
                     src={activeConv.targetUser.avatar || undefined}
                     size={38}
                     icon={<UserOutlined />}
+                    alt={activeConv.targetUser.nickname || ""}
                   />
                   <div className={styles.headerUser}>
                     <div className={styles.headerName}>
@@ -925,6 +929,7 @@ export default function MessagePage() {
                   src={user.avatar || undefined}
                   size={40}
                   icon={<UserOutlined />}
+                  alt={user.nickname || ""}
                 />
                 <div className={styles.userOptionInfo}>
                   <span className={styles.userOptionName}>

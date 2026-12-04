@@ -286,6 +286,7 @@ export default function UserProfile() {
             icon={<UserOutlined />}
             size={110}
             src={userInfo?.avatar || undefined}
+            alt={userInfo?.nickname || ""}
           />
           <div className={styles.identity}>
             <div className={styles.nicknameContainer}>

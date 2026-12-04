@@ -141,7 +141,9 @@
       align-items: center;
       display: inline-flex;
       gap: 4px;
-
+      .likedUser {
+        cursor: pointer;
+      }
       .likedAvatar {
         background: #e8f1ff;
         border: 1px solid #fff;
