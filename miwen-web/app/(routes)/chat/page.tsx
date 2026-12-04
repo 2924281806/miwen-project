@@ -381,7 +381,11 @@ export default function MessagePage() {
 
   const handleDelete = async (msg: MessageItem) => {
     try {
-      deleteMessage(msg.id).catch(() => undefined);
+      const res = await deleteMessage(msg.id);
+      if (res?.code !== 200) {
+        message.warning(res?.msg || "删除失败");
+        return;
+      }
       setMessages((prev) => prev.filter((item) => item.id !== msg.id));
       message.success("已删除");
     } catch (err) {
@@ -428,8 +432,11 @@ export default function MessagePage() {
 
   const deleteConvers = async (convId: number) => {
     try {
-      deleteConversation(convId).catch(() => undefined);
-      // 后端暂未提供删除会话接口，这里仅从本端列表移除
+      const res = await deleteConversation(convId);
+      if (res?.code !== 200) {
+        message.warning(res?.msg || "删除会话失败");
+        return;
+      }
       const rest = conversations.filter((item) => item.id !== convId);
       setConversations(rest);
       setActiveConvId(rest[0]?.id ?? null);
