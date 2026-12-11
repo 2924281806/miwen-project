@@ -7,15 +7,15 @@ import {
   leaveForum,
   otherUserInfo,
 } from "@/app/lib/api";
+import { useUserStore } from "@/app/store/userStore";
 import type { ForumListDto } from "@/app/types/forum";
 import type { CreatePostDto } from "@/app/types/topic";
 import { useRouterPush } from "@/app/utils/routes";
 import { timeAgo } from "@/app/utils/time";
 import {
   CommentOutlined,
-  CustomerServiceOutlined,
-  EyeOutlined,
   FileTextOutlined,
+  LikeOutlined,
   PlusOutlined,
   SignalFilled,
   StarOutlined,
@@ -23,7 +23,7 @@ import {
   UsergroupAddOutlined,
   UserOutlined,
 } from "@ant-design/icons";
-import { Avatar, Button, Empty, message, Typography } from "antd";
+import { Avatar, Button, Empty, Input, message, Modal, Typography } from "antd";
 import DOMPurify from "dompurify";
 import { convert } from "html-to-text";
 import Link from "next/link";
@@ -31,6 +31,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import styles from "./detail.module.scss";
 const { Paragraph } = Typography;
+const { TextArea } = Input;
 
 type TabKey = "all" | "hot" | "essence";
 
@@ -44,6 +45,9 @@ export default function CircleDetail() {
   const [activeTab, setActiveTab] = useState<TabKey>("all");
   const [keyword, setKeyword] = useState("");
   const [loading, setLoading] = useState(true);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const userInfo = useUserStore((state) => state.userInfo);
 
   useEffect(() => {
     const init = async () => {
@@ -110,16 +114,28 @@ export default function CircleDetail() {
     routePush(`/topics/write?fid=${forumId}`);
   };
 
-  const toggleJoin = async () => {
+  const handleJoin = async (reason?: string) => {
     if (forum?.is_join === 0) {
-      const res = await joinForum(forumId);
+      const res = await joinForum({ forum_id: forumId, reason });
       if (res?.code === 200) {
         message.success(res?.msg || "加入成功");
         setForum((prev) => (prev?.forum_id === forumId ? res.data : prev));
       } else {
         message.error(res?.msg || "加入失败");
       }
-    } else {
+    }
+    setIsModalOpen(false);
+  };
+  const handleCancel = () => {
+    setIsModalOpen(false);
+  };
+
+  const toggleJoin = async () => {
+    if (!userInfo?.uid) {
+      message.error("请先登录");
+      return;
+    }
+    if (forum?.is_join === 1) {
       const res = await leaveForum(forumId);
       if (res?.code === 200) {
         message.success(res?.msg || "退出成功");
@@ -127,7 +143,14 @@ export default function CircleDetail() {
       } else {
         message.error(res?.msg || "退出失败");
       }
+      setIsModalOpen(false);
+      return;
     }
+    if (forum?.join_type === "private") {
+      setIsModalOpen(true);
+      return;
+    }
+    handleJoin();
   };
   return loading ? (
     <Empty
@@ -186,12 +209,18 @@ export default function CircleDetail() {
                 >
                   {forum?.is_join === 0 ? "申请加入" : "退出圈子"}
                 </Button>
-                <Button
-                  className={styles["invite-btn"]}
-                  onClick={() => message.info("邀请用户功能开发中，敬请期待")}
-                >
-                  邀请用户
-                </Button>
+                {userInfo?.uid === forum?.uid || userInfo?.is_admin === 1 ? (
+                  <Button
+                    className={styles["invite-btn"]}
+                    onClick={() =>
+                      routePush(`/group/new?fid=${forum?.forum_id || ""}`)
+                    }
+                  >
+                    编辑圈子
+                  </Button>
+                ) : (
+                  <div className={styles["invite-btn"]}></div>
+                )}
               </div>
             </div>
           </div>
@@ -246,10 +275,10 @@ export default function CircleDetail() {
                   <div className={styles["topic-meta"]}>
                     <span>{timeAgo(item.created_at)}</span>
                     <span>
-                      <EyeOutlined /> {item.views}
+                      <LikeOutlined /> {item.votes}
                     </span>
                     <span>
-                      <CommentOutlined /> {item.comments}
+                      <CommentOutlined /> {item.reply_count}
                     </span>
                   </div>
                 </div>
@@ -295,19 +324,26 @@ export default function CircleDetail() {
               <p className={styles["panel-empty"]}>暂无上榜专家</p>
             </div>
           </div>
-
-          <div className={styles["side-panel"]}>
-            <div className={styles["panel-title"]}>
-              <CustomerServiceOutlined /> 值班版主
-            </div>
-            <div className={styles["panel-body"]}>
-              <p className={styles["panel-empty"]}>
-                暂无值班版主，请联系管理员
-                {ownerName ? `（${ownerName}）` : ""}
-              </p>
-            </div>
-          </div>
         </div>
+      </div>
+
+      <div>
+        <Modal
+          title="加入圈子"
+          closable={{ "aria-label": "Custom Close Button" }}
+          open={isModalOpen}
+          onOk={() => handleJoin(reason)}
+          onCancel={handleCancel}
+        >
+          <p>请输入加圈理由：</p>
+          <p>
+            <TextArea
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              rows={4}
+            />
+          </p>
+        </Modal>
       </div>
     </div>
   );

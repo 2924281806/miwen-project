@@ -123,6 +123,7 @@ def list_topics(
             flag = flags[topic.topic_id]
             out.is_votes = flag["is_votes"]
             out.is_favorites = flag["is_favorites"]
+            out.reply_count = crud_comment.count_comments_by_topic(db, topic.topic_id)
     return ApiResponse.ok(PageResult.create(lists, total, page, pageSize=pageSize))
 
 
@@ -171,7 +172,7 @@ def create_topic(
 )
 def update_topic(
     payload: TopicUpdate,
-    topic_id: int = Path(..., ge=1, description="帖子ID"),
+    topic_id: int = Path(..., ge=1, description="帖子编号 topic_id"),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> ApiResponse[TopicOut]:

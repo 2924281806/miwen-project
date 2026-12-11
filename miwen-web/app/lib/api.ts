@@ -3,6 +3,7 @@ import type {
   CreateForumDto,
   CreateForumDtoParams,
   ForumCategoryDto,
+  ForumJoin,
   ForumListDto,
   ForumListDtoParams,
   PageResult,
@@ -126,6 +127,14 @@ export const createForum = async (data: CreateForumDtoParams) => {
   return res.data;
 };
 
+export const updateForum = async (data: CreateForumDtoParams) => {
+  const res = await request.post<ApiResult<CreateForumDto>>(
+    `/api/forum/update/${data.forum_id}`,
+    data,
+  );
+  return res.data;
+};
+
 export const createPost = async (data: CreatePostParams) => {
   const res = await request.post<ApiResult<CreatePostDto>>(
     "/api/topic/createPost",
@@ -145,6 +154,14 @@ export const getPostList = async (params: GetPostParams) => {
 // 获取所有帖子（用于新建帖子时选择帖子分类，value 必须是帖子真实 id）
 export const getAllPostList = async () => {
   const res = await request.get<ApiResult<CreatePostDto[]>>("/api/topic/list");
+  return res.data;
+};
+
+export const updatePost = async (data: CreatePostParams) => {
+  const res = await request.post<ApiResult<CreatePostDto>>(
+    `/api/topic/update/${data.topic_id}`,
+    data,
+  );
   return res.data;
 };
 
@@ -234,10 +251,11 @@ export const unfollowUser = async (uid: number) => {
   return res.data;
 };
 // 加入圈子（登录用户）
-export const joinForum = async (forum_id: number) => {
-  const res = await request.post<ApiResult<ForumListDto>>(
-    `/api/forum/join/${forum_id}`,
-  );
+export const joinForum = async (data: ForumJoin) => {
+  const res = await request.post<ApiResult<ForumListDto>>(`/api/forum/join`, {
+    forum_id: data.forum_id,
+    reason: data.reason,
+  });
   return res.data;
 };
 // 退出圈子（登录用户）

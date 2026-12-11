@@ -55,6 +55,13 @@ export interface CreateForumDtoParams {
   icon?: string;
   category_id?: number;
   join_type: "public" | "private";
+  forum_id?: number;
 }
+
+export interface ForumJoin {
+  forum_id?: number;
+  reason?: string;
+}
+
 // 创建圈子返回结构与列表一致（后端返回 ForumOut）
 export type CreateForumDto = ForumListDto;

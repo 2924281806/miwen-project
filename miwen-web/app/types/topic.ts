@@ -11,6 +11,7 @@ export interface CreatePostParams {
   title: string;
   content: string;
   cover?: string | null;
+  topic_id?: number;
 }
 
 // 帖子作者信息（仅详情接口返回，对齐后端 AuthorOut）

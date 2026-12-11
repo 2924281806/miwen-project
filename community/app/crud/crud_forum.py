@@ -17,7 +17,7 @@ from app.models.topics import Topic
 
 def get_forum_by_id(db: Session, forum_id: int, include_deleted: bool = False) -> Optional[Forum]:
     """按主键查询圈子，默认过滤软删除数据。"""
-    stmt = select(Forum).where(Forum.id == forum_id)
+    stmt = select(Forum).where(Forum.forum_id == forum_id)
     if not include_deleted:
         stmt = stmt.where(Forum.deleted_at.is_(None))
     return db.execute(stmt).scalar_one_or_none()

@@ -19,7 +19,7 @@ from app.models.forum import Forum
 from app.models.forum_category import ForumCategory
 from app.models.user import User
 from app.schemas.common import ApiResponse, PageResult
-from app.schemas.forum import JOIN_TYPE_PRIVATE, ForumCreate, ForumOut, ForumUpdate
+from app.schemas.forum import JOIN_TYPE_PRIVATE, ForumCreate, ForumOut, ForumUpdate, ForumJoin
 
 logger = logging.getLogger(__name__)
 
@@ -39,7 +39,7 @@ def _get_own_forum(db: Session, forum_id: int, current_user: User) -> Forum:
     forum = crud_forum.get_forum_by_id(db, forum_id)
     if forum is None:
         raise NotFoundException("圈子不存在")
-    if forum.uid != current_user.uid:
+    if forum.uid != current_user.uid and current_user.is_admin != 1:
         raise ForbiddenException("只能操作自己发布的圈子")
     return forum
 
@@ -192,7 +192,7 @@ def update_forum(
     logger.info(
         "用户修改圈子 | uid=%s forum_id=%s fields=%s",
         current_user.id,
-        forum.id,
+        forum.forum_id,
         list(update_data.keys()),
     )
     return ApiResponse.ok(_forum_out(forum, current_user, db), msg="修改成功")
@@ -235,7 +235,7 @@ def get_forum_detail(
 
 
 @forum_router.post(
-    "/join/{forum_id}",
+    "/join",
     response_model=ApiResponse[ForumOut],
     summary="加入圈子",
     description="登录用户加入指定圈子（每个用户对同一圈子只能加入一次），"
@@ -243,17 +243,17 @@ def get_forum_detail(
                 "加入后返回中 is_join 为 1。",
 )
 def join_forum(
-    forum_id: int = Path(..., ge=1, description="圈子唯一编号"),
+    payload: ForumJoin,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> ApiResponse[ForumOut]:
     """加入圈子。"""
-    forum = crud_forum.get_forum_by_forum_id(db, forum_id)
+    forum = crud_forum.get_forum_by_forum_id(db, payload.forum_id)
     if forum is None:
         raise NotFoundException("圈子不存在")
     if forum.status == 0:
         raise BadRequestException("圈子已关闭，无法加入")
-    if forum.join_type == JOIN_TYPE_PRIVATE:
+    if forum.join_type == JOIN_TYPE_PRIVATE and (payload.reason is None or payload.reason.strip() == ""):
         raise BadRequestException("该圈子需要申请加入，暂不支持直接加入")
     if crud_forum.is_joined(db, current_user.uid, forum.forum_id):
         raise BadRequestException("您已加入该圈子")

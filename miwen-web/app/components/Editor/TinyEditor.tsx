@@ -67,7 +67,7 @@ export default function TinyEditor(props: TinyEditorProps) {
     location = "top",
     placeholder = "请输入帖子内容",
     initExtra = {},
-    toolbar = "undo redo | blocks | bold italic underline strikethrough | alignleft aligncenter alignright | bullist numlist | link image table | code preview clearallformat",
+    toolbar = "undo redo blocks | bold italic underline strikethrough alignleft aligncenter alignright image table bullist numlist link clearallformat",
     onReady,
   } = props;
 

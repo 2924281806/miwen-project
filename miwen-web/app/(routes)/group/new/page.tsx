@@ -1,13 +1,19 @@
 "use client";
 import ImageUpload from "@/app/components/ImageUpload";
-import { createForum, getAllCategoryList, uploadImage } from "@/app/lib/api";
+import {
+  createForum,
+  getAllCategoryList,
+  getForumDetail,
+  updateForum,
+  uploadImage,
+} from "@/app/lib/api";
 import type { CreateForumDtoParams } from "@/app/types/forum";
 import type { ApiResult } from "@/app/types/user";
 import { PlusOutlined } from "@ant-design/icons";
 import type { FormProps, RadioChangeEvent } from "antd";
 import { Button, Form, Input, message, Radio, Space, Typography } from "antd";
 import axios from "axios";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import styles from "./newCircle.module.scss";
 
@@ -16,6 +22,8 @@ const { Text } = Typography;
 
 export default function NewCircle() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const fid = searchParams.get("fid");
   const [form] = Form.useForm();
   const [value, setValue] = useState("");
   const [imgList, setImgList] = useState<string[]>([]);
@@ -46,6 +54,26 @@ export default function NewCircle() {
     loadCategories();
   }, []);
 
+  const getForum = async () => {
+    const forumRes = await getForumDetail(Number(fid));
+    if (forumRes.code === 200) {
+      const data = forumRes.data || {};
+      setImgList([data.icon || ""]);
+      form.setFieldsValue({
+        name: data.name,
+        join_type: data.join_type ?? "public",
+        category_id: data.category_id ?? 0,
+        icon: data.icon ? [data.icon] : [],
+        description: data.description ?? "",
+      });
+    }
+  };
+  useEffect(() => {
+    if (fid) {
+      getForum();
+    }
+  }, [fid]);
+
   const joinOptions = [
     { label: "公开加入", value: "public", className: "label-1" },
     { label: "需要申请", value: "private", className: "label-2" },
@@ -71,9 +99,12 @@ export default function NewCircle() {
   ) => {
     values.icon = imgList[0];
     try {
-      const res = await createForum(values);
+      if (fid) {
+        values.forum_id = Number(fid);
+      }
+      const res = fid ? await updateForum(values) : await createForum(values);
       if (res.code === 200) {
-        message.success("新建圈子成功");
+        message.success(fid ? "更新圈子成功" : "新建圈子成功");
         form.resetFields();
         setImgList([]);
         setValue("");
@@ -116,8 +147,6 @@ export default function NewCircle() {
             rules={[{ required: true }]}
           >
             <TextArea
-              value={value}
-              onChange={(e) => setValue(e.target.value)}
               placeholder="请输入圈子描述"
               autoSize={{ minRows: 3, maxRows: 5 }}
             />
@@ -184,7 +213,7 @@ export default function NewCircle() {
           <Form.Item>
             <Space>
               <Button type="primary" htmlType="submit">
-                发布圈子
+                {fid ? "更新圈子" : "新建圈子"}
               </Button>
             </Space>
           </Form.Item>

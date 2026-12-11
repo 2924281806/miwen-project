@@ -51,8 +51,12 @@ export default function Group() {
 
   /** 加入 / 取消加入（本地状态反馈） */
   const toggleJoin = async (item: ForumListDto) => {
+    if (!userInfo?.uid) {
+      message.error("请先登录");
+      return;
+    }
     if (item.is_join === 0) {
-      const res = await joinForum(item.forum_id);
+      const res = await joinForum({ forum_id: item.forum_id });
       if (res?.code === 200) {
         message.success(res?.msg || "加入成功");
         setForumList((prev) =>

@@ -15,7 +15,7 @@ from app.models.topics import Topic, TopicFavorite, TopicVote
 
 def get_topic_by_id(db: Session, topic_id: int, include_deleted: bool = False) -> Optional[Topic]:
     """按主键查询帖子，默认过滤软删除数据。"""
-    stmt = select(Topic).where(Topic.id == topic_id)
+    stmt = select(Topic).where(Topic.topic_id == topic_id)
     if not include_deleted:
         stmt = stmt.where(Topic.deleted_at.is_(None))
     return db.execute(stmt).scalar_one_or_none()
@@ -150,7 +150,7 @@ def list_topics(
         include_deleted=include_deleted,
     )
     stmt = (
-        stmt.order_by(Topic.is_top.desc(), Topic.last_post_at.desc(), Topic.id.desc())
+        stmt.order_by(Topic.is_top.desc(), Topic.last_post_at.desc(), Topic.topic_id.desc())
         .offset(offset)
         .limit(limit)
     )
@@ -168,7 +168,7 @@ def count_topics(
 ) -> int:
     """统计满足筛选条件的帖子总数（分页用）。"""
     stmt = _apply_filters(
-        select(Topic.id),
+        select(Topic.topic_id),
         forum_id=forum_id,
         uid=uid,
         keyword=keyword,

@@ -1,7 +1,13 @@
 "use client";
 import TinyEditor from "@/app/components/Editor/TinyEditor";
 import ImageUpload from "@/app/components/ImageUpload";
-import { createPost, getAllForumList, uploadImage } from "@/app/lib/api";
+import {
+  createPost,
+  getAllForumList,
+  getTopicListDetail,
+  updatePost,
+  uploadImage,
+} from "@/app/lib/api";
 import type { ApiResult } from "@/app/types/user";
 import { PlusOutlined, QuestionCircleOutlined } from "@ant-design/icons";
 import { Button, Input, message, Popover, Select } from "antd";
@@ -15,6 +21,7 @@ export default function Write() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const fid = searchParams.get("fid");
+  const tid = searchParams.get("topicId");
   const [content, setContent] = useState("");
   const [title, setTitle] = useState("");
   const [imgList, setImgList] = useState<string[]>([]);
@@ -61,14 +68,20 @@ export default function Write() {
       message.error("请选择帖子圈子！");
       return;
     }
-    const res = await createPost({
+    const params = {
       title: title,
       content: content,
       cover: imgList[0],
       forum_id: forumId,
-    });
+    };
+    const res = await (tid
+      ? updatePost({
+          topic_id: Number(tid),
+          ...params,
+        })
+      : createPost(params));
     if (res?.code === 200) {
-      message.success("帖子发布成功！");
+      message.success(tid ? "更新帖子成功！" : "创建帖子成功！");
       let timer: ReturnType<typeof setTimeout> | null = null;
       timer = setTimeout(() => {
         // 跳转到帖子详情页
@@ -81,7 +94,7 @@ export default function Write() {
         setForumId(undefined);
       }, 1000);
     } else {
-      message.error(res?.msg || "帖子发布失败！");
+      message.error(res?.msg || (tid ? "更新帖子失败！" : "创建帖子失败！"));
     }
   };
 
@@ -95,6 +108,24 @@ export default function Write() {
     };
     load();
   }, []);
+
+  const getDetail = async () => {
+    const res = await getTopicListDetail(Number(tid));
+    if (res.code === 200) {
+      setTitle(res.data?.title || "");
+      setContent(res.data?.content || "");
+      setForumId(Number(res.data?.forum_id));
+      if (res.data?.cover) {
+        setImgList([res.data?.cover]);
+      }
+      console.log(imgList);
+    }
+  };
+  useEffect(() => {
+    if (tid) {
+      getDetail();
+    }
+  }, [tid]);
 
   return (
     <div className={styles["write-container"]}>
@@ -172,7 +203,7 @@ export default function Write() {
           </div>
           <div className={styles["write-setting-btn"]}>
             <Button type="primary" onClick={handlePost}>
-              发布帖子
+              {tid ? "编辑帖子" : "发布帖子"}
             </Button>
           </div>
         </div>

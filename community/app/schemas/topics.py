@@ -73,6 +73,8 @@ class TopicUpdate(BaseModel):
     title: Optional[str] = Field(None, min_length=1, max_length=200, description="帖子标题，1-200 字")
     content: Optional[str] = Field(None, min_length=1, max_length=10000, description="帖子内容，1-10000 字")
     cover: Optional[str] = Field(None, max_length=255, description="封面图地址，传 null 表示清空封面")
+    forum_id: Optional[int] = Field(None, ge=1, description="所属圈子编号，对应 forum.forum_id")
+    topic_id: Optional[int] = Field(None, description="帖子唯一编号，对外暴露的编号")
 
     @field_validator("title")
     @classmethod

@@ -34,6 +34,11 @@ def _check_description(v: str) -> str:
         raise ValueError("圈子描述长度必须在 1-255 字之间")
     return v
 
+def _check_forum_id(v: int) -> int:
+    """校验圈子唯一编号：大于 0。"""
+    if v <= 0:
+        raise ValueError("圈子唯一编号必须大于 0")
+    return v
 
 def _check_icon(v: Optional[str]) -> Optional[str]:
     """校验圈子图标地址：可空，空字符串归一为 None。"""
@@ -42,6 +47,12 @@ def _check_icon(v: Optional[str]) -> Optional[str]:
     v = v.strip()
     return v or None
 
+def _check_reason(v: Optional[str]) -> Optional[str]:
+    """校验加入圈子理由：可空，空字符串归一为 None。"""
+    if v is None:
+        return None
+    v = v.strip()
+    return v or None
 
 class ForumCreate(BaseModel):
     """创建圈子请求。"""
@@ -112,6 +123,7 @@ class ForumUpdate(BaseModel):
         validation_alias=AliasChoices("join_type", "joinType"),
         description="加入圈子方式：public 公开加入，private 需要申请；不传保持不变",
     )
+    forum_id: Optional[int] = Field(None, description="圈子唯一编号，不传则新建圈子")
 
     @field_validator("name")
     @classmethod
@@ -149,6 +161,24 @@ class ForumOut(BaseModel):
     join_type: JoinType = Field(..., description="加入圈子方式：public 公开加入，private 需要申请")
     created_at: datetime = Field(..., description="创建时间")
     updated_at: datetime = Field(..., description="更新时间")
-    is_join: int = Field(0, description="当前登录用户是否已加入该圈子：0未加入，1已加入")
+    is_join: int = Field(0, description="当前登录用户是否已加入该圈子：0未加入，1已加入,2审核中")
     user_counts: int = Field(0, description="圈子成员数量")
     topic_counts: int = Field(0, description="圈子话题数量")
+
+
+class ForumJoin(BaseModel):
+    """加入圈子请求。"""
+    reason: Optional[str] = Field(None, max_length=200, description="加入原因，可空")
+    forum_id: int = Field(..., ge=1, description="圈子唯一编号")
+
+    @field_validator("forum_id")
+    @classmethod
+    def validate_forum_id(cls, v: int) -> int:
+        """验证圈子唯一编号。"""
+        return _check_forum_id(v)
+        
+    @field_validator("reason")
+    @classmethod
+    def validate_reason(cls, v: Optional[str]) -> Optional[str]:
+        """验证加入原因。"""
+        return None if v is None else _check_reason(v)

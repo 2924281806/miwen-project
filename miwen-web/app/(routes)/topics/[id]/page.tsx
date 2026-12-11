@@ -20,6 +20,7 @@ import { useRouterPush } from "@/app/utils/routes";
 import { timeAgo } from "@/app/utils/time";
 import {
   CommentOutlined,
+  EditOutlined,
   LikeFilled,
   LikeOutlined,
   MailOutlined,
@@ -190,6 +191,11 @@ export default function TopicDetail() {
     }
   };
 
+  /** 编辑帖子 */
+  const handleEdit = (topicId: number) => {
+    routePush(`/topics/write?topicId=${topicId}`);
+  };
+
   return loading ? (
     <Empty
       style={{ height: "100vh" }}
@@ -263,6 +269,15 @@ export default function TopicDetail() {
               >
                 收藏 {topicDetail?.favorites ?? 0}
               </Button>
+              {(currentUser?.uid === author?.uid || currentUser?.is_admin) && (
+                <Button
+                  className={styles["action-btn"]}
+                  icon={<EditOutlined />}
+                  onClick={() => handleEdit(topicDetail?.topic_id || 0)}
+                >
+                  编辑
+                </Button>
+              )}
             </div>
             {currentUser?.uid && (
               <div className={styles["comment-box"]}>
